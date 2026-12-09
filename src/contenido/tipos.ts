@@ -4,7 +4,7 @@
  * pruebas automáticas: para sumar un ejercicio no hace falta tocar componentes.
  */
 
-export type IdBase = 'tienda' | 'eventos' | 'bugs' | 'torneo';
+export type IdBase = 'tienda' | 'eventos' | 'bugs' | 'torneo' | 'coworking';
 
 export interface Base {
   id: IdBase;
@@ -66,10 +66,27 @@ export interface Ejercicio {
   pasos?: Paso[];
 }
 
+/** Tabla chica, escrita a mano, para las animaciones de la teoría. */
+export interface TablaMini {
+  nombre: string;
+  columnas: string[];
+  filas: (string | number)[][];
+}
+
+/** Animación de un JOIN: recorre la tabla izquierda fila por fila y busca su pareja. */
+export interface VisualJoin {
+  tipo: 'join' | 'left';
+  izquierda: TablaMini;
+  derecha: TablaMini;
+  /** Columna de cada tabla que se compara en el ON. */
+  claves: [string, string];
+}
+
 export interface Seccion {
   titulo: string;
   /** Párrafos cortos. Se admite `código` entre comillas invertidas. */
   texto: string[];
+  visual?: VisualJoin;
   ejemplo?: { sql: string; base: IdBase; explicacion: string; pasos?: Paso[] };
 }
 
@@ -89,6 +106,26 @@ export interface Modulo {
   disponible: boolean;
 }
 
+/** Un paso del caso: el relato, la consulta que hay que escribir y lo que se descubre. */
+export interface PasoCaso {
+  relato: string;
+  ejercicio: Ejercicio;
+  hallazgo: string;
+}
+
+/** Caso práctico: una historia que se resuelve con varias consultas seguidas. */
+export interface Caso {
+  id: string;
+  titulo: string;
+  resumen: string;
+  base: IdBase;
+  /** Módulo que hay que aprobar para abrir el caso. */
+  requiere: string;
+  intro: string[];
+  pasos: PasoCaso[];
+  cierre: string[];
+}
+
 export interface TerminoGlosario {
   termino: string;
   definicion: string;
@@ -98,6 +135,7 @@ export interface TerminoGlosario {
 
 export interface Curso {
   modulos: Modulo[];
+  casos: Caso[];
   bases: Record<IdBase, Base>;
   fuentes: Record<string, Fuente>;
   glosario: TerminoGlosario[];

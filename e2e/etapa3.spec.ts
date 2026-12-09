@@ -46,8 +46,12 @@ test('el módulo 10 queda bloqueado si el 9 no está aprobado', async ({ page })
       moduloAprobado(p, m);
     }
   });
-  await page.goto('/#/ejercicio/m10/1');
-  await expect(page.getByTestId('tipo-ejercicio')).toHaveCount(0);
+  // Ni por la URL: el primer ejercicio y el parcial también quedan cerrados.
+  for (const ruta of ['/#/ejercicio/m10/1', '/#/parcial/m10', '/#/modulo/m10']) {
+    await page.goto(ruta);
+    await expect(page.getByTestId('modulo-cerrado')).toBeVisible();
+    await expect(page.getByTestId('editor-sql')).toHaveCount(0);
+  }
 });
 
 test('axe sin violaciones en el proyecto final', async ({ page }) => {

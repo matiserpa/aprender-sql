@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregir, normalizar } from './corrector';
+import { compararFilas, corregir, normalizar } from './corrector';
 import type { Resultado, Valor } from './motor';
 
 const r = (columnas: string[], filas: Valor[][]): Resultado => ({ columnas, filas });
@@ -124,5 +124,32 @@ describe('corrector por resultado', () => {
 
   it('pide un SELECT cuando la consulta no devolvió tabla', () => {
     expect(corregir(null, esperado)).toEqual({ correcto: false, motivo: 'sin-resultado' });
+  });
+});
+
+describe('compararFilas', () => {
+  it('marca las filas que sobran y las que faltan, sin importar el orden', () => {
+    const c = compararFilas(r(['id'], [[3], [1], [9]]), r(['id'], [[1], [2], [3]]));
+    expect(c).toEqual({
+      usuario: [null, null, 'sobra'],
+      esperado: [null, 'falta', null],
+      sobran: 1,
+      faltan: 1,
+    });
+  });
+
+  it('cuenta los duplicados una vez cada uno', () => {
+    const c = compararFilas(r(['x'], [['a'], ['a']]), r(['x'], [['a']]));
+    expect(c?.usuario).toEqual([null, 'sobra']);
+    expect(c?.faltan).toBe(0);
+  });
+
+  it('tolera columnas en otro orden si los nombres coinciden', () => {
+    const c = compararFilas(r(['b', 'a'], [[2, 1]]), r(['a', 'b'], [[1, 2]]));
+    expect(c?.sobran).toBe(0);
+  });
+
+  it('no compara si la cantidad de columnas es distinta', () => {
+    expect(compararFilas(r(['a', 'b'], [[1, 2]]), r(['a'], [[1]]))).toBeNull();
   });
 });

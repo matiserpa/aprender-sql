@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useEstado, useMotor } from '../estado';
-import { NOTA_APROBACION, notaParcial, parcialAbierto } from '../lib/avance';
+import { NOTA_APROBACION, moduloAbierto, notaParcial, parcialAbierto } from '../lib/avance';
+import { ModuloCerrado } from '../componentes/ModuloCerrado';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { enlace } from '../ruta';
 import { formatoNota, t } from '../i18n';
@@ -17,6 +18,8 @@ export function Parcial({ moduloId }: { moduloId: string }) {
   const modulo = curso.modulos.find((m) => m.id === moduloId);
   const [intento, setIntento] = useState(0);
   if (!modulo || !modulo.disponible || modulo.parcial.length === 0) return <NoEncontrado />;
+  if (!moduloAbierto(progreso, curso.modulos, curso.modulos.indexOf(modulo)))
+    return <ModuloCerrado modulo={modulo} />;
   if (!parcialAbierto(progreso, modulo)) {
     return (
       <div className="pila">
@@ -67,7 +70,8 @@ function ParcialEnCurso({
   );
   const respondida = respuestas.length > i;
   const esUltima = i === preguntas.length - 1;
-  const esUltimoModulo = curso.modulos[curso.modulos.indexOf(modulo) + 1]?.disponible !== true;
+  const siguiente = curso.modulos[curso.modulos.indexOf(modulo) + 1];
+  const esUltimoModulo = siguiente?.disponible !== true;
 
   const responder = () => {
     if (respondida) return;
@@ -96,21 +100,41 @@ function ParcialEnCurso({
     return (
       <div className="pila parcial-final" data-testid="parcial-final">
         <p className="comentario">{t('parcial.titulo', { n: modulo.numero })}</p>
+        {final.aprobado && (
+          <div className="celebracion" data-testid="celebracion">
+            <div className="confeti" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, k) => (
+                <span key={k} style={{ '--k': k } as CSSProperties} />
+              ))}
+            </div>
+            <p className="sello">
+              <Icono nombre="check" /> {t('parcial.sello', { n: modulo.numero })}
+            </p>
+          </div>
+        )}
         <h1 data-testid="nota">{t('parcial.nota', { nota: formatoNota(final.nota) })}</h1>
         <p className="destacado">{t('parcial.aciertos', { aciertos, total: preguntas.length })}</p>
         <div className={`aviso ${final.aprobado ? 'aviso-ok' : 'aviso-mal'}`} role="status">
           <p>
             {final.aprobado
-              ? esUltimoModulo
+              ? esUltimoModulo || !siguiente
                 ? t('parcial.aprobadoUltimo')
-                : t('parcial.aprobado')
+                : t('parcial.abierto', { n: siguiente.numero, titulo: siguiente.titulo })
               : t('parcial.desaprobado', { nota: NOTA_APROBACION })}
           </p>
         </div>
         <div className="acciones">
           {final.aprobado ? (
-            <a className="boton boton-principal" href={enlace('aprender')}>
-              {t('aprender.titulo')} <Icono nombre="flecha" />
+            <a
+              className="boton boton-principal"
+              href={
+                !esUltimoModulo && siguiente ? enlace('modulo', siguiente.id) : enlace('aprender')
+              }
+            >
+              {!esUltimoModulo && siguiente
+                ? t('parcial.irModulo', { n: siguiente.numero })
+                : t('aprender.titulo')}{' '}
+              <Icono nombre="flecha" />
             </a>
           ) : (
             <button type="button" className="boton boton-principal" onClick={alReintentar}>

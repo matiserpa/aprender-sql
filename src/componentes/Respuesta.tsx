@@ -3,6 +3,7 @@ import type { Evaluacion } from '../lib/evaluar';
 import { mensajeError, mensajeVeredicto } from '../i18n/mensajes';
 import { t } from '../i18n';
 import { TablaResultado } from './TablaResultado';
+import { compararFilas } from '../lib/corrector';
 
 /** La salida de una ejecución, como una consola: veredicto arriba y la tabla debajo. */
 export function Respuesta({
@@ -57,6 +58,7 @@ export function Respuesta({
 
   const { veredicto, usuario, esperado, cambios } = evaluacion;
   const conSolapas = !veredicto.correcto && mostrarEsperado && esperado && usuario;
+  const comparacion = conSolapas ? compararFilas(usuario, esperado) : null;
   return (
     <>
       {veredicto.correcto ? (
@@ -86,7 +88,39 @@ export function Respuesta({
       {cambios > 0 && !usuario && (
         <p className="salida-vacia">{t('res.cambios', { n: cambios })}</p>
       )}
-      {conSolapas ? (
+      {conSolapas && comparacion ? (
+        <section className="comparar" aria-labelledby="comp-tit" data-testid="comparar">
+          <p className="comparar-resumen" id="comp-tit">
+            <span className="linea-titulo">{t('comp.titulo')}.</span>{' '}
+            {comparacion.sobran + comparacion.faltan > 0
+              ? t('comp.resumen', {
+                  sobran:
+                    comparacion.sobran === 1
+                      ? t('res.fila')
+                      : t('res.filas', { n: comparacion.sobran }),
+                  faltan:
+                    comparacion.faltan === 1
+                      ? t('res.fila')
+                      : t('res.filas', { n: comparacion.faltan }),
+                })
+              : t('comp.soloOrden')}
+          </p>
+          <div className="comparar-tablas">
+            <TablaResultado
+              resultado={usuario}
+              titulo={t('res.tuyo')}
+              testid="resultado-usuario"
+              marcas={comparacion.usuario}
+            />
+            <TablaResultado
+              resultado={esperado}
+              titulo={t('res.esperado')}
+              testid="resultado-esperado"
+              marcas={comparacion.esperado}
+            />
+          </div>
+        </section>
+      ) : conSolapas ? (
         <>
           <div className="solapas" role="tablist" aria-label={t('res.titulo')}>
             <button

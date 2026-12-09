@@ -1,49 +1,14 @@
-import { useMemo } from 'react';
 import { useEstado } from '../estado';
 import { medicionDisponible } from '../lib/medicion';
-import { siguientePaso } from '../lib/avance';
+import { ejercicioResuelto, moduloCompleto, siguientePaso } from '../lib/avance';
 import { archivoEjercicio, carpetaModulo } from '../lib/archivos';
 import { hoy } from '../lib/fecha';
-import { correrSobreBaseLimpia } from '../lib/motor';
-import { rachaVigente } from '../lib/progreso';
+import { rachaVigente, semanaRacha } from '../lib/progreso';
 import { pendientes } from '../lib/repaso';
 import { enlace } from '../ruta';
 import { t } from '../i18n';
 import { Icono } from '../componentes/Iconos';
-import { TablaResultado } from '../componentes/TablaResultado';
-
-const CONSULTA_PORTADA = 'SELECT nombre, precio\nFROM productos\nLIMIT 4;';
-
-/** La portada muestra una consulta real ejecutada sobre la base de práctica: lo que vas a hacer. */
-function VentanaEjemplo() {
-  const { SQL, curso } = useEstado();
-  const r = useMemo(
-    () => (SQL ? correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA) : null),
-    [SQL, curso],
-  );
-  return (
-    <figure
-      className="panel vista-editor"
-      style={{ margin: 0 }}
-      aria-label={t('inicio.ejemploAria')}
-    >
-      <div className="panel-cab">
-        <span className="titulo">
-          <Icono nombre="archivo" /> primera_consulta.sql
-        </span>
-        <span>tienda.db</span>
-      </div>
-      <pre className="codigo-vista">
-        <span className="c">-- {t('inicio.ejemploComentario')}</span>
-        {'\n'}
-        <span className="k">SELECT</span> nombre, precio{'\n'}
-        <span className="k">FROM</span> productos{'\n'}
-        <span className="k">LIMIT</span> <span className="n">4</span>;
-      </pre>
-      {r?.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
-    </figure>
-  );
-}
+import { PortadaViva } from '../componentes/PortadaViva';
 
 export function Inicio() {
   const { progreso, curso, marcarBienvenida, elegirMedir } = useEstado();
@@ -52,6 +17,8 @@ export function Inicio() {
   const paso = siguientePaso(progreso, curso.modulos);
   const porRepasar = pendientes(progreso.repaso, dia).length;
   const racha = rachaVigente(progreso, dia);
+  const semana = semanaRacha(progreso, dia);
+  const hoyHecho = progreso.racha.ultimoDia === dia;
 
   if (!progreso.bienvenidaVista) {
     return (
@@ -120,10 +87,18 @@ export function Inicio() {
             </div>
           )}
         </div>
-        <VentanaEjemplo />
+        <PortadaViva />
       </div>
     );
   }
+
+  const disponibles = curso.modulos.filter((m) => m.disponible);
+  const completos = disponibles.filter((m) => moduloCompleto(progreso, m)).length;
+  const caso = curso.casos.find((c) => {
+    const req = curso.modulos.find((m) => m.id === c.requiere);
+    const abierto = !req || progreso.parciales[req.id]?.aprobado === true;
+    return abierto && c.pasos.some((p) => !ejercicioResuelto(progreso, p.ejercicio.id));
+  });
 
   const destino = paso
     ? paso.tipo === 'ejercicio'
@@ -170,6 +145,32 @@ export function Inicio() {
             ) : (
               <p>{t('inicio.todoHecho')}</p>
             )}
+            <div className="pila-8 avance-curso" data-testid="avance-curso">
+              <p className="ayuda">
+                {t('inicio.avanceCurso', { n: completos, total: disponibles.length })}
+              </p>
+              <div
+                className="barra-avance"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={disponibles.length}
+                aria-valuenow={completos}
+                aria-label={t('inicio.avanceCurso', { n: completos, total: disponibles.length })}
+              >
+                <span
+                  style={{ width: `${(completos / Math.max(1, disponibles.length)) * 100}%` }}
+                />
+              </div>
+            </div>
+            {caso && (
+              <a className="caso-aviso" href={enlace('caso', caso.id)} data-testid="caso-aviso">
+                <Icono nombre="tarea" />
+                <span>
+                  <strong>{t('inicio.casoAbierto')}</strong> {caso.titulo}
+                </span>
+                <Icono nombre="flecha" />
+              </a>
+            )}
           </div>
         </section>
 
@@ -180,10 +181,33 @@ export function Inicio() {
                 {t('inicio.racha')}
               </span>
             </header>
-            <div className="panel-cuerpo">
-              <p className="cifra" data-testid="racha">
+            <div className="panel-cuerpo pila-16">
+              <p className={`cifra ${racha > 0 ? 'cifra-viva' : ''}`} data-testid="racha">
                 <Icono nombre="fuego" />{' '}
                 {racha === 1 ? t('inicio.dia') : t('inicio.dias', { n: racha })}
+              </p>
+              <ol className="semana" aria-label={t('inicio.semana')} data-testid="semana">
+                {semana.map((d) => {
+                  const fecha = new Date(`${d.dia}T12:00:00`);
+                  return (
+                    <li key={d.dia} className={d.activo ? 'activo' : undefined}>
+                      <span aria-hidden="true">
+                        {fecha.toLocaleDateString('es', { weekday: 'narrow' })}
+                      </span>
+                      <span className="sr">
+                        {fecha.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })}:{' '}
+                        {d.activo ? t('inicio.diaHecho') : t('inicio.diaVacio')}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="ayuda">
+                {hoyHecho
+                  ? t('inicio.rachaHoy', { n: progreso.racha.mejor })
+                  : racha > 0
+                    ? t('inicio.rachaSeguir')
+                    : t('inicio.rachaEmpezar')}
               </p>
             </div>
           </section>

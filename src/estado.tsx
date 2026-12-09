@@ -96,7 +96,9 @@ export function ProveedorEstado({
       const dia = hoy();
       const previo = p.ejercicios[id];
       let repaso = p.repaso;
-      if (d.resuelto && (d.fallo || d.vioSolucion) && !previo?.resuelto)
+      // Los pasos de un caso no van al repaso: tienen sentido dentro de la historia.
+      const esCaso = id.startsWith('caso');
+      if (!esCaso && d.resuelto && (d.fallo || d.vioSolucion) && !previo?.resuelto)
         repaso = registrarFallo(repaso, id, dia);
       const siguiente: Progreso = {
         ...p,

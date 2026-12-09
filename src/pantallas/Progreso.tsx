@@ -4,7 +4,10 @@ import { moduloCompleto, resueltosDe } from '../lib/avance';
 import { hoy } from '../lib/fecha';
 import { exportar, importar, rachaVigente } from '../lib/progreso';
 import { pendientes } from '../lib/repaso';
+import { calcularLogros, cursoTerminado } from '../lib/logros';
 import { formatoNota, t } from '../i18n';
+import { Icono } from '../componentes/Iconos';
+import { TarjetaCurso } from '../componentes/TarjetaCurso';
 
 export function Progreso() {
   const { progreso, curso, reemplazarProgreso, borrarProgreso } = useEstado();
@@ -15,6 +18,7 @@ export function Progreso() {
   const disponibles = curso.modulos.filter((m) => m.disponible);
   const completos = disponibles.filter((m) => moduloCompleto(progreso, m)).length;
   const resueltos = Object.values(progreso.ejercicios).filter((e) => e.resuelto).length;
+  const logros = calcularLogros(progreso, curso);
   const totalEj = disponibles.reduce((s, m) => s + m.ejercicios.length, 0);
 
   const descargar = () => {
@@ -71,6 +75,45 @@ export function Progreso() {
           <dd>{pendientes(progreso.repaso, dia).length}</dd>
         </div>
       </dl>
+
+      <section className="pila-16" aria-labelledby="lg" data-testid="logros">
+        <div className="pila-8">
+          <h2 id="lg">{t('logros.titulo')}</h2>
+          <p className="ayuda">
+            {t('logros.intro', { n: logros.filter((l) => l.logrado).length, total: logros.length })}
+          </p>
+        </div>
+        {(['curso', 'habito'] as const).map((g) => (
+          <div key={g} className="pila-8">
+            <h3 className="comentario">{t(`logros.grupo.${g}`)}</h3>
+            <ul className="logros">
+              {logros
+                .filter((l) => l.grupo === g)
+                .map((l) => (
+                  <li
+                    key={l.id}
+                    className={`logro ${l.logrado ? 'logrado' : ''}`}
+                    data-testid={`logro-${l.id}`}
+                    data-logrado={l.logrado}
+                  >
+                    <span className="logro-ico" aria-hidden="true">
+                      <Icono nombre={l.logrado ? l.icono : 'candado'} />
+                    </span>
+                    <span className="pila-4">
+                      <strong>{t(`logros.${l.id}.titulo`)}</strong>
+                      <span className="ayuda">{t(`logros.${l.id}.como`)}</span>
+                      <span className="sr">
+                        {l.logrado ? t('logros.conseguido') : t('logros.pendiente')}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <TarjetaCurso terminado={cursoTerminado(progreso, curso)} modulos={disponibles.length} />
 
       <section className="pila-16" aria-labelledby="pm">
         <h2 id="pm">{t('progreso.porModulo')}</h2>

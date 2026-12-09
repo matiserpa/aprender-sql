@@ -21,6 +21,9 @@ const trazos: Record<string, string> = {
   terminal: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h4',
   tarea: 'M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4',
   pasos: 'M4 6h4M4 12h8M4 18h12M18 4v4M16 6h4',
+  trofeo:
+    'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4v4h-4z',
+  lupa: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   bombilla:
     'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
 };

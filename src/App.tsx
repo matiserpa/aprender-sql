@@ -22,6 +22,7 @@ import { Ejercicio } from './pantallas/Ejercicio';
 import { Parcial } from './pantallas/Parcial';
 import { Repaso } from './pantallas/Repaso';
 import { Libre } from './pantallas/Libre';
+import { Caso } from './pantallas/Caso';
 import { Progreso } from './pantallas/Progreso';
 import { Glosario } from './pantallas/Glosario';
 import { Legal } from './pantallas/Legal';
@@ -82,6 +83,12 @@ function Pantalla({ partes }: { partes: string[] }) {
       return (
         <ConMotor>
           <Repaso />
+        </ConMotor>
+      );
+    case 'caso':
+      return (
+        <ConMotor>
+          <Caso id={b ?? ''} />
         </ConMotor>
       );
     case 'libre':

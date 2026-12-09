@@ -7,4 +7,6 @@
     "not_found_handling": "single-page-application",
   },
   "workers_dev": true,
+  // Vistas previas de cada pull request (npx wrangler preview). Puede ir vacío.
+  "previews": {},
 }

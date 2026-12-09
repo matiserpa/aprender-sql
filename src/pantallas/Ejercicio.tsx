@@ -1,5 +1,6 @@
 import { useEstado } from '../estado';
-import { ejercicioAbierto } from '../lib/avance';
+import { ejercicioAbierto, moduloAbierto } from '../lib/avance';
+import { ModuloCerrado } from '../componentes/ModuloCerrado';
 import { enlace } from '../ruta';
 import { t } from '../i18n';
 import { EjercicioVista } from '../componentes/EjercicioVista';
@@ -13,13 +14,18 @@ export function Ejercicio({ moduloId, numero }: { moduloId: string; numero: numb
   const indice = numero - 1;
   const ejercicio = modulo?.ejercicios[indice];
   if (!modulo || !ejercicio) return <NoEncontrado texto={t('ej.noEncontrado')} />;
+  if (!moduloAbierto(progreso, curso.modulos, curso.modulos.indexOf(modulo)))
+    return <ModuloCerrado modulo={modulo} />;
   if (!ejercicioAbierto(progreso, modulo, indice)) {
     return (
       <div className="pila">
-        <p>{t('ej.bloqueado')}</p>
-        <p>
-          <a href={enlace('modulo', modulo.id)}>{t('ej.volverModulo')}</a>
-        </p>
+        <h1>{ejercicio.titulo}</h1>
+        <p className="destacado">{t('ej.bloqueado')}</p>
+        <div className="acciones">
+          <a className="boton boton-principal" href={enlace('modulo', modulo.id)}>
+            {t('ej.volverModulo')}
+          </a>
+        </div>
       </div>
     );
   }

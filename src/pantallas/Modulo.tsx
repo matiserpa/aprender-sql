@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Modulo as TModulo, Seccion } from '../contenido/tipos';
+import type { IdBase, Modulo as TModulo, Seccion } from '../contenido/tipos';
 import { useEstado, useMotor } from '../estado';
 import {
   NOTA_APROBACION,
@@ -16,7 +16,10 @@ import { Texto } from '../componentes/Texto';
 import { TablaResultado } from '../componentes/TablaResultado';
 import { Icono } from '../componentes/Iconos';
 import { PasoAPaso } from '../componentes/PasoAPaso';
+import { AnimacionJoin } from '../componentes/AnimacionJoin';
+import { DiagramaBase } from '../componentes/DiagramaBase';
 import { NoEncontrado } from './NoEncontrado';
+import { ModuloCerrado } from '../componentes/ModuloCerrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
   const { curso } = useEstado();
@@ -62,26 +65,20 @@ function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
   );
 }
 
+/** La base que más usan los ejercicios del módulo. */
+function baseDelModulo(m: TModulo) {
+  const cuenta = new Map<string, number>();
+  for (const e of m.ejercicios) cuenta.set(e.base, (cuenta.get(e.base) ?? 0) + 1);
+  return [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] as IdBase;
+}
+
 export function Modulo({ id }: { id: string }) {
   const { curso, progreso } = useEstado();
   const indice = curso.modulos.findIndex((m) => m.id === id);
   const modulo: TModulo | undefined = curso.modulos[indice];
   if (!modulo) return <NoEncontrado />;
-  if (!modulo.disponible || !moduloAbierto(progreso, curso.modulos, indice)) {
-    return (
-      <div className="pila">
-        <h1>{modulo.titulo}</h1>
-        <p>
-          {modulo.disponible
-            ? t('aprender.bloqueado', { n: modulo.numero - 1 })
-            : t('modulo.noDisponible')}
-        </p>
-        <p>
-          <a href={enlace('aprender')}>{t('modulo.volver')}</a>
-        </p>
-      </div>
-    );
-  }
+  if (!modulo.disponible || !moduloAbierto(progreso, curso.modulos, indice))
+    return <ModuloCerrado modulo={modulo} />;
   const parcial = progreso.parciales[modulo.id];
   const puedeParcial = parcialAbierto(progreso, modulo);
 
@@ -110,6 +107,8 @@ export function Modulo({ id }: { id: string }) {
         </div>
       </section>
 
+      <DiagramaBase base={curso.bases[baseDelModulo(modulo)]} />
+
       <section className="panel" aria-labelledby="teo">
         <header className="panel-cab">
           <h2 className="titulo h3" id="teo" style={{ font: 'inherit' }}>
@@ -125,6 +124,7 @@ export function Modulo({ id }: { id: string }) {
                   <Texto>{p}</Texto>
                 </p>
               ))}
+              {s.visual && <AnimacionJoin visual={s.visual} />}
               {s.ejemplo && <Ejemplo ejemplo={s.ejemplo} />}
             </div>
           </details>
@@ -224,8 +224,13 @@ export function Modulo({ id }: { id: string }) {
             const fuente = curso.fuentes[f];
             return fuente ? (
               <li key={f}>
-                <a href={fuente.url} target="_blank" rel="noopener noreferrer">
-                  {fuente.titulo}
+                <a
+                  className="boton boton-texto boton-fuente"
+                  href={fuente.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {fuente.titulo} <span aria-hidden="true">↗</span>
                 </a>
               </li>
             ) : null;
