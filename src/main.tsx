@@ -12,7 +12,11 @@ function Arranque() {
   const [SQL, setSQL] = useState<SqlJsStatic | null>(null);
   const [fallo, setFallo] = useState(false);
   useEffect(() => {
-    initSqlJs({ locateFile: () => urlWasm }).then(setSQL, () => setFallo(true));
+    // La vista previa en claude.ai no permite WebAssembly: ahí se usa la versión en JavaScript puro.
+    const motor: Promise<SqlJsStatic> = import.meta.env.VITE_SIN_WASM
+      ? import('sql.js/dist/sql-asm.js').then((m) => (m.default as typeof initSqlJs)())
+      : initSqlJs({ locateFile: () => urlWasm });
+    motor.then(setSQL, () => setFallo(true));
   }, []);
   if (fallo)
     return (
