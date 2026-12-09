@@ -20,6 +20,7 @@ const trazos: Record<string, string> = {
   play: 'M7 4l13 8-13 8z',
   terminal: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h4',
   tarea: 'M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4',
+  pasos: 'M4 6h4M4 12h8M4 18h12M18 4v4M16 6h4',
   bombilla:
     'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
 };

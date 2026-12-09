@@ -29,6 +29,8 @@ export interface Progreso {
   racha: { actual: number; mejor: number; ultimoDia: Dia | null };
   tema: Tema;
   bienvenidaVista: boolean;
+  /** Medición de uso: null mientras no eligió, 'si' o 'no' después. */
+  medir: 'si' | 'no' | null;
 }
 
 export function progresoNuevo(): Progreso {
@@ -40,6 +42,7 @@ export function progresoNuevo(): Progreso {
     racha: { actual: 0, mejor: 0, ultimoDia: null },
     tema: 'oscuro',
     bienvenidaVista: false,
+    medir: null,
   };
 }
 
@@ -88,6 +91,7 @@ export function validar(dato: unknown): Progreso | null {
   if (dato.tema === 'claro' || dato.tema === 'oscuro' || dato.tema === 'auto')
     base.tema = dato.tema;
   base.bienvenidaVista = dato.bienvenidaVista === true;
+  if (dato.medir === 'si' || dato.medir === 'no') base.medir = dato.medir;
   return base;
 }
 

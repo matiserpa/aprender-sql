@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { IdBase } from '../contenido/tipos';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import { nombresDeBase } from '../lib/evaluar';
 import { traducirError } from '../lib/errores';
 import { correrSobreBaseLimpia } from '../lib/motor';
@@ -14,7 +14,8 @@ import { BotonEjecutar, Salida } from '../componentes/EjercicioVista';
 import { Icono } from '../componentes/Iconos';
 
 export function Libre() {
-  const { SQL, curso } = useEstado();
+  const { curso } = useEstado();
+  const SQL = useMotor();
   const [idBase, setIdBase] = useState<IdBase>('tienda');
   const base = curso.bases[idBase];
   const tablas = useEsquema(SQL, base);
@@ -92,7 +93,7 @@ export function Libre() {
           ) : undefined}
         </Salida>
       </div>
-      <aside className="ejercicio-lateral">
+      <aside className="ejercicio-lateral" aria-label={t('esquema.titulo')}>
         <details className="esquema-plegable panel" open={pantallaAncha()}>
           <summary>
             <Icono nombre="base" /> {base.id}.db

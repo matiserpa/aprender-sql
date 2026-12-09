@@ -612,8 +612,10 @@ main {
 }
 .panel-cab .titulo {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   color: var(--texto);
 }
 .panel-cab .titulo .ico {
@@ -1325,4 +1327,161 @@ a.archivo-fila:hover {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Tipos de ejercicio: predecir, ordenar y paso a paso ---------- */
+.etiqueta-tipo {
+  border-color: var(--aviso);
+  color: var(--aviso);
+  background: var(--aviso-suave);
+}
+.vista-lectura {
+  margin: 0;
+  padding: 16px 20px;
+  background: var(--fondo-editor);
+  font: 400 15px/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--borde);
+}
+.opciones {
+  border: 0;
+  margin: 0;
+  padding: 16px 20px 20px;
+  display: grid;
+  gap: 8px;
+}
+.opciones legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.opcion {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-size: 16px;
+}
+.opcion:hover {
+  background: var(--hover);
+}
+.opcion:has(input:checked) {
+  border-color: var(--marca);
+  background: var(--hover);
+}
+.opcion input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--marca);
+  flex: none;
+}
+.ordenar {
+  padding: 16px 20px 20px;
+  display: grid;
+  gap: 12px;
+}
+.armado {
+  min-height: 120px;
+  padding: 12px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--r-md);
+  background: var(--fondo-editor);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.bloques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bloque {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borde-fuerte);
+  background: var(--panel);
+  color: var(--texto);
+  font: 400 15px var(--mono);
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bloque:hover {
+  border-color: var(--marca);
+}
+.bloque:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.bloque-puesto {
+  border-color: var(--marca);
+  background: var(--hover);
+}
+.pasos {
+  padding: 16px 20px 20px;
+  display: grid;
+  gap: 12px;
+}
+.pasos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paso-chip {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto-2);
+  font: 400 13px var(--mono);
+  cursor: pointer;
+}
+.paso-chip.activo {
+  border-color: var(--marca);
+  color: var(--marca);
+  background: var(--hover);
+}
+.pasos-pie {
+  justify-content: space-between;
+}
+.ejemplo-pasos {
+  padding: 0 16px 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloque,
+  .opcion,
+  .paso-chip {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+}
+
+/* Pregunta de medición dentro de la bienvenida: dos botones iguales. */
+.pregunta-medir {
+  display: grid;
+  gap: 12px;
+}
+.pregunta-medir p {
+  margin: 0;
+}
+.pregunta-medir-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 480px;
+}
+.editor-cargando {
+  min-height: 168px;
 }

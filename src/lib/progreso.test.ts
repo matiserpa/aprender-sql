@@ -8,6 +8,7 @@ import {
   marcarActividad,
   progresoNuevo,
   rachaVigente,
+  validar,
 } from './progreso';
 
 function storageFalso(inicial: Record<string, string> = {}) {
@@ -112,5 +113,15 @@ describe('racha de días', () => {
     const p = marcarActividad(progresoNuevo(), '2026-12-01');
     expect(rachaVigente(p, '2026-12-02')).toBe(1);
     expect(rachaVigente(p, '2026-12-03')).toBe(0);
+  });
+});
+
+describe('elección de medición', () => {
+  it('empieza sin elegir y conserva solo valores válidos', () => {
+    expect(progresoNuevo().medir).toBeNull();
+    const base = { version: 1, ejercicios: {}, parciales: {}, repaso: {} };
+    expect(validar({ ...base, medir: 'si' })?.medir).toBe('si');
+    expect(validar({ ...base, medir: 'no' })?.medir).toBe('no');
+    expect(validar({ ...base, medir: 'quizas' })?.medir).toBeNull();
   });
 });

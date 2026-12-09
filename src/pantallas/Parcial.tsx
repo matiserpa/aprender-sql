@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import { NOTA_APROBACION, notaParcial, parcialAbierto } from '../lib/avance';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { enlace } from '../ruta';
@@ -48,11 +48,12 @@ function ParcialEnCurso({
   moduloId: string;
   alReintentar: () => void;
 }) {
-  const { curso, SQL, registrarParcial } = useEstado();
+  const { curso, registrarParcial } = useEstado();
+  const SQL = useMotor();
   const modulo = curso.modulos.find((m) => m.id === moduloId)!;
   const preguntas = modulo.parcial;
   const [i, setI] = useState(0);
-  const [codigo, setCodigo] = useState('');
+  const [codigo, setCodigo] = useState(preguntas[0]?.inicial ?? '');
   const [evaluacion, setEvaluacion] = useState<Evaluacion | null>(null);
   const [respuestas, setRespuestas] = useState<boolean[]>([]);
   const [final, setFinal] = useState<{ nota: number; aprobado: boolean } | null>(null);
@@ -78,7 +79,7 @@ function ParcialEnCurso({
   const seguir = () => {
     if (!esUltima) {
       setI(i + 1);
-      setCodigo('');
+      setCodigo(preguntas[i + 1]?.inicial ?? '');
       setEvaluacion(null);
       return;
     }
@@ -206,7 +207,7 @@ function ParcialEnCurso({
           </div>
         )}
       </div>
-      <aside className="ejercicio-lateral">
+      <aside className="ejercicio-lateral" aria-label={t('esquema.titulo')}>
         <details className="esquema-plegable panel" open={pantallaAncha()}>
           <summary>
             <Icono nombre="base" /> {base.id}.db

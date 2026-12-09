@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Ejercicio } from '../contenido/tipos';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { t } from '../i18n';
 import { EditorSQL } from './EditorSQL';
@@ -8,6 +8,10 @@ import { PanelEsquema, pantallaAncha, useEsquema } from './PanelEsquema';
 import { Respuesta } from './Respuesta';
 import { Texto } from './Texto';
 import { Icono } from './Iconos';
+import { PasoAPaso } from './PasoAPaso';
+import { TablaResultado } from './TablaResultado';
+import { correrSobreBaseLimpia } from '../lib/motor';
+import { mezclar } from '../lib/mezclar';
 
 interface Props {
   ejercicio: Ejercicio;
@@ -80,21 +84,42 @@ export function EjercicioVista({
   pie,
   textoCorrecto,
 }: Props) {
-  const { SQL, curso } = useEstado();
+  const { curso } = useEstado();
+  const SQL = useMotor();
   const base = curso.bases[ejercicio.base];
   const tablas = useEsquema(SQL, base);
   const esquema = useMemo(
     () => Object.fromEntries(tablas.map((tb) => [tb.nombre, tb.columnas.map((c) => c.nombre)])),
     [tablas],
   );
+  const tipo = ejercicio.tipo ?? 'escribir';
   const [codigo, setCodigo] = useState(ejercicio.inicial ?? '');
   const [evaluacion, setEvaluacion] = useState<Evaluacion | null>(null);
+  const bloquesMezclados = useMemo(
+    () => mezclar(ejercicio.bloques ?? [], ejercicio.id),
+    [ejercicio.bloques, ejercicio.id],
+  );
+  const [elegidos, setElegidos] = useState<number[]>([]);
+  const [opcion, setOpcion] = useState<number | null>(null);
+  const [prediccion, setPrediccion] = useState<boolean | null>(null);
   const [pistas, setPistas] = useState(0);
   const [huboFallo, setHuboFallo] = useState(false);
   const [resuelto, setResuelto] = useState(false);
 
+  const consultaArmada = elegidos.map((k) => bloquesMezclados[k]).join('\n');
+
+  const comprobarPrediccion = () => {
+    if (opcion === null) return;
+    const ok = opcion === ejercicio.correcta;
+    setPrediccion(ok);
+    if (!ok) setHuboFallo(true);
+    if (ok) setResuelto(true);
+    alCorregir(ok, { pistas, vioSolucion: pistas >= 3, huboFallo: huboFallo || !ok });
+  };
+
   const ejecutarConsulta = () => {
-    const ev = evaluar(SQL, base, ejercicio, codigo);
+    if (tipo === 'predecir') return comprobarPrediccion();
+    const ev = evaluar(SQL, base, ejercicio, tipo === 'ordenar' ? consultaArmada : codigo);
     setEvaluacion(ev);
     if (ev.tipo === 'corregido') {
       const ok = ev.veredicto.correcto;
@@ -106,7 +131,21 @@ export function EjercicioVista({
 
   const nombresPista = [t('ej.pista'), t('ej.pistaFuerte'), t('ej.solucion')];
   const botonesPista = [t('ej.pedirPista'), t('ej.pedirPistaFuerte'), t('ej.pedirSolucion')];
-  const textosPista = [ejercicio.pistas[0], ejercicio.pistas[1], ejercicio.solucion];
+  const textosPista = [
+    ejercicio.pistas[0],
+    ejercicio.pistas[1],
+    tipo === 'predecir'
+      ? (ejercicio.opciones?.[ejercicio.correcta ?? 0] ?? '')
+      : ejercicio.solucion,
+  ];
+  const resultadoReal = useMemo(
+    () =>
+      tipo === 'predecir' && prediccion !== null
+        ? correrSobreBaseLimpia(SQL, base, ejercicio.solucion)
+        : null,
+    [tipo, prediccion, SQL, base, ejercicio.solucion],
+  );
+  const nombreBoton = tipo === 'predecir' ? t('ej.comprobar') : t('ej.ejecutar');
 
   return (
     <div className="ejercicio">
@@ -130,31 +169,136 @@ export function EjercicioVista({
           <header className="panel-cab">
             <span className="titulo" id="editor-tit">
               <Icono nombre="archivo" /> {archivo ?? 'consulta.sql'}
+              {tipo !== 'escribir' && (
+                <span className="etiqueta etiqueta-tipo" data-testid="tipo-ejercicio">
+                  {t(`tipo.${tipo}`)}
+                </span>
+              )}
             </span>
-            <BotonEjecutar
-              onClick={ejecutarConsulta}
-              texto={t('ej.ejecutar')}
-              principal={!resuelto}
-            />
+            <BotonEjecutar onClick={ejecutarConsulta} texto={nombreBoton} principal={!resuelto} />
           </header>
-          <EditorSQL
-            valor={codigo}
-            alCambiar={setCodigo}
-            alEjecutar={ejecutarConsulta}
-            esquema={esquema}
-            etiqueta={t('ej.editor')}
-            textoVacio={t('ej.placeholder')}
-          />
+          {tipo === 'predecir' ? (
+            <>
+              <pre className="codigo-vista vista-lectura" data-testid="consulta-predecir">
+                {ejercicio.solucion}
+              </pre>
+              <fieldset className="opciones" data-testid="opciones">
+                <legend className="comentario">{t('ej.elige')}</legend>
+                {(ejercicio.opciones ?? []).map((o, k) => (
+                  <label key={k} className="opcion">
+                    <input
+                      type="radio"
+                      name={`op-${ejercicio.id}`}
+                      checked={opcion === k}
+                      onChange={() => setOpcion(k)}
+                      disabled={resuelto}
+                    />
+                    <span>
+                      <Texto>{o}</Texto>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            </>
+          ) : tipo === 'ordenar' ? (
+            <div className="ordenar" data-testid="ordenar">
+              <p className="comentario">{t('ej.ordenarAyuda')}</p>
+              <div className="armado" aria-label={t('ej.armado')} data-testid="armado">
+                {elegidos.length === 0 && <span className="comentario">{t('ej.armadoVacio')}</span>}
+                {elegidos.map((k, pos) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className="bloque bloque-puesto"
+                    onClick={() => setElegidos(elegidos.filter((_, j) => j !== pos))}
+                    aria-label={t('ej.quitarBloque', { bloque: bloquesMezclados[k] ?? '' })}
+                  >
+                    {bloquesMezclados[k]}
+                  </button>
+                ))}
+              </div>
+              <div className="bloques" aria-label={t('ej.bloquesDisponibles')}>
+                {bloquesMezclados.map((b, k) =>
+                  elegidos.includes(k) ? null : (
+                    <button
+                      key={k}
+                      type="button"
+                      className="bloque"
+                      onClick={() => setElegidos([...elegidos, k])}
+                      data-testid="bloque"
+                    >
+                      {b}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          ) : (
+            <EditorSQL
+              valor={codigo}
+              alCambiar={setCodigo}
+              alEjecutar={ejecutarConsulta}
+              esquema={esquema}
+              etiqueta={t('ej.editor')}
+              textoVacio={t('ej.placeholder')}
+            />
+          )}
+          {tipo === 'corregir' &&
+            ejercicio.inicial &&
+            codigo !== ejercicio.inicial &&
+            !resuelto && (
+              <div className="pistas-pie">
+                <button
+                  type="button"
+                  className="boton boton-texto"
+                  onClick={() => setCodigo(ejercicio.inicial ?? '')}
+                >
+                  {t('ej.restaurar')}
+                </button>
+              </div>
+            )}
         </section>
 
         <Salida evaluacion={evaluacion}>
-          {evaluacion && (
-            <Respuesta
-              evaluacion={evaluacion}
-              {...(textoCorrecto ? { textoCorrecto: textoCorrecto(pistas >= 3) } : {})}
-            />
+          {prediccion === null && !evaluacion ? undefined : (
+            <>
+              {prediccion !== null && (
+                <>
+                  <div
+                    className={`consola ${prediccion ? 'consola-ok' : 'consola-mal'}`}
+                    role={prediccion ? 'status' : 'alert'}
+                    data-testid={prediccion ? 'respuesta-ok' : 'respuesta-mal'}
+                  >
+                    <p>
+                      <span className="sig" aria-hidden="true">
+                        {prediccion ? '✓' : '✗'}
+                      </span>
+                      <span>
+                        <span className="linea-titulo">
+                          {prediccion ? t('ej.correcto') : `${t('ej.casi')}.`}
+                        </span>{' '}
+                        {prediccion
+                          ? (textoCorrecto?.(pistas >= 3) ?? t('ej.prediccionOk'))
+                          : t('ej.prediccionMal')}
+                      </span>
+                    </p>
+                  </div>
+                  {prediccion && resultadoReal?.ok && resultadoReal.resultado && (
+                    <TablaResultado resultado={resultadoReal.resultado} titulo={t('res.titulo')} />
+                  )}
+                </>
+              )}
+              {evaluacion && (
+                <Respuesta
+                  evaluacion={evaluacion}
+                  {...(textoCorrecto ? { textoCorrecto: textoCorrecto(pistas >= 3) } : {})}
+                />
+              )}
+            </>
           )}
         </Salida>
+
+        {resuelto && ejercicio.pasos && <PasoAPaso base={base} pasos={ejercicio.pasos} />}
 
         {resuelto && pie}
 
@@ -170,13 +314,15 @@ export function EjercicioVista({
               {i === 2 ? (
                 <>
                   <pre className="codigo">{txt}</pre>
-                  <button
-                    type="button"
-                    className="boton boton-texto"
-                    onClick={() => setCodigo(ejercicio.solucion)}
-                  >
-                    {t('ej.usarSolucion')}
-                  </button>
+                  {(tipo === 'escribir' || tipo === 'corregir') && (
+                    <button
+                      type="button"
+                      className="boton boton-texto"
+                      onClick={() => setCodigo(ejercicio.solucion)}
+                    >
+                      {t('ej.usarSolucion')}
+                    </button>
+                  )}
                 </>
               ) : (
                 <p>
@@ -200,7 +346,7 @@ export function EjercicioVista({
         </section>
       </div>
 
-      <aside className="ejercicio-lateral">
+      <aside className="ejercicio-lateral" aria-label={t('esquema.titulo')}>
         <details className="esquema-plegable panel" open={pantallaAncha()}>
           <summary>
             <Icono nombre="base" /> {base.id}.db

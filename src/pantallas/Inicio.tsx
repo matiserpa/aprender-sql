@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useEstado } from '../estado';
+import { medicionDisponible } from '../lib/medicion';
 import { siguientePaso } from '../lib/avance';
 import { archivoEjercicio, carpetaModulo } from '../lib/archivos';
 import { hoy } from '../lib/fecha';
@@ -17,7 +18,7 @@ const CONSULTA_PORTADA = 'SELECT nombre, precio\nFROM productos\nLIMIT 4;';
 function VentanaEjemplo() {
   const { SQL, curso } = useEstado();
   const r = useMemo(
-    () => correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA),
+    () => (SQL ? correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA) : null),
     [SQL, curso],
   );
   return (
@@ -39,13 +40,14 @@ function VentanaEjemplo() {
         <span className="k">FROM</span> productos{'\n'}
         <span className="k">LIMIT</span> <span className="n">4</span>;
       </pre>
-      {r.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
+      {r?.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
     </figure>
   );
 }
 
 export function Inicio() {
-  const { progreso, curso, marcarBienvenida } = useEstado();
+  const { progreso, curso, marcarBienvenida, elegirMedir } = useEstado();
+  const preguntarMedicion = medicionDisponible() && progreso.medir === null;
   const dia = hoy();
   const paso = siguientePaso(progreso, curso.modulos);
   const porRepasar = pendientes(progreso.repaso, dia).length;
@@ -74,16 +76,49 @@ export function Inicio() {
               <span>{t('inicio.paso3')}</span>
             </li>
           </ol>
-          <div className="acciones">
-            <a
-              className="boton boton-principal"
-              href={enlace('modulo', 'm1')}
-              onClick={marcarBienvenida}
+          {preguntarMedicion ? (
+            <section
+              className="panel pregunta-medir panel-cuerpo"
+              aria-labelledby="medir-tit"
+              data-testid="pregunta-medir"
             >
-              {t('inicio.empezar')} <Icono nombre="flecha" />
-            </a>
-            <span className="ayuda">{t('inicio.sinCuenta')}</span>
-          </div>
+              <h2 className="h3" id="medir-tit">
+                {t('medir.titulo')}
+              </h2>
+              <p>
+                {t('medir.texto')} <a href={enlace('legal')}>{t('medir.mas')}</a>
+              </p>
+              <div className="pregunta-medir-botones">
+                <button
+                  type="button"
+                  className="boton boton-secundario"
+                  onClick={() => elegirMedir('si')}
+                  data-testid="medir-si"
+                >
+                  {t('medir.si')}
+                </button>
+                <button
+                  type="button"
+                  className="boton boton-secundario"
+                  onClick={() => elegirMedir('no')}
+                  data-testid="medir-no"
+                >
+                  {t('medir.no')}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <div className="acciones">
+              <a
+                className="boton boton-principal"
+                href={enlace('modulo', 'm1')}
+                onClick={marcarBienvenida}
+              >
+                {t('inicio.empezar')} <Icono nombre="flecha" />
+              </a>
+              <span className="ayuda">{t('inicio.sinCuenta')}</span>
+            </div>
+          )}
         </div>
         <VentanaEjemplo />
       </div>

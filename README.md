@@ -35,7 +35,9 @@ npx playwright test --project=chromium    # punta a punta
 npx playwright test --project=celular --project=tablet --project=escritorio   # responsive
 ```
 
-En GitHub Actions corren lint, formato, tipos, Vitest y Playwright en Chromium, Firefox, WebKit y tres anchos. El reporte HTML de Playwright queda como artefacto de cada ejecución.
+En GitHub Actions corren lint, formato, tipos, Vitest, Playwright en Chromium, Firefox, WebKit y tres anchos, y Lighthouse CI. Los reportes de Playwright y de Lighthouse quedan como artefactos de cada ejecución.
+
+Cada caso de prueba, su tipo, su prioridad y dónde está automatizado: [docs/matriz-casos.md](docs/matriz-casos.md).
 
 ## Estrategia de pruebas
 
@@ -46,6 +48,7 @@ En GitHub Actions corren lint, formato, tipos, Vitest y Playwright en Chromium, 
 | Punta a punta (Playwright + Page Object Model) | Resolver un ejercicio, fallarlo y ver las pistas, completar y desaprobar un parcial, repaso, persistencia al recargar, exportar e importar, modo oscuro                     | Prueba lo que hace una persona real, en tres motores de navegador.                           |
 | Responsive                                     | 390, 768 y 1440 px: nada se sale de la pantalla y no hay errores en consola                                                                                                 | La mayoría estudia desde el celular.                                                         |
 | Accesibilidad (axe)                            | Todas las pantallas en modo claro y oscuro (WCAG 2.1 AA), y un ejercicio resuelto solo con teclado                                                                          | Contraste, etiquetas y foco no se revisan a ojo.                                             |
+| Lighthouse CI                                  | Rendimiento, accesibilidad, buenas prácticas y SEO del build                                                                                                                | Un cambio que vuelve lenta la app falla antes de publicarse.                                 |
 
 ## Estructura
 

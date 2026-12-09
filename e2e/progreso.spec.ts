@@ -1,8 +1,13 @@
+import { curso } from '../src/contenido/es';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { PaginaEjercicio } from './paginas/PaginaEjercicio';
 import { leerProgreso, sembrarProgreso } from './paginas/datos';
 import { hoy } from '../src/lib/fecha';
+
+const TOTAL = curso.modulos
+  .filter((m) => m.disponible)
+  .reduce((n, m) => n + m.ejercicios.length, 0);
 
 test.describe('Progreso', () => {
   test('la primera vez muestra la bienvenida y después ya no', async ({ page }) => {
@@ -41,7 +46,7 @@ test.describe('Progreso', () => {
       };
     });
     await page.goto('/#/progreso');
-    await expect(page.getByTestId('cifra-ejercicios')).toHaveText('1 / 11');
+    await expect(page.getByTestId('cifra-ejercicios')).toHaveText(`1 / ${TOTAL}`);
 
     const descarga = page.waitForEvent('download');
     await page.getByTestId('exportar').click();
@@ -51,11 +56,11 @@ test.describe('Progreso', () => {
 
     await page.getByRole('button', { name: 'Borrar mi progreso' }).click();
     await page.getByRole('button', { name: 'Sí, borrar todo' }).click();
-    await expect(page.getByTestId('cifra-ejercicios')).toHaveText('0 / 11');
+    await expect(page.getByTestId('cifra-ejercicios')).toHaveText(`0 / ${TOTAL}`);
 
     await page.getByTestId('importar').setInputFiles(archivo);
     await expect(page.getByTestId('aviso-progreso')).toContainText('Se cargó tu progreso');
-    await expect(page.getByTestId('cifra-ejercicios')).toHaveText('1 / 11');
+    await expect(page.getByTestId('cifra-ejercicios')).toHaveText(`1 / ${TOTAL}`);
   });
 
   test('importar un archivo que no es de la app muestra un error claro', async ({ page }) => {
