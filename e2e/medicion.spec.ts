@@ -10,7 +10,7 @@ test('en localhost no hay aviso de medición ni scripts externos', async ({ page
   await sembrarProgreso(page);
   await page.goto('/');
   await expect(page.locator('main h1').first()).toBeVisible();
-  await expect(page.getByTestId('aviso-medir')).toHaveCount(0);
+  await expect(page.getByTestId('pregunta-medir')).toHaveCount(0);
   expect(externos).toEqual([]);
 });
 
@@ -21,12 +21,14 @@ test.describe('con la medición disponible', () => {
     });
   });
 
-  test('el aviso ofrece Aceptar y Rechazar al mismo nivel, sin violaciones de axe', async ({
+  test('la bienvenida pregunta con dos botones iguales, sin violaciones de axe', async ({
     page,
   }) => {
-    await sembrarProgreso(page);
+    await sembrarProgreso(page, (p) => {
+      p.bienvenidaVista = false;
+    });
     await page.goto('/');
-    const aviso = page.getByTestId('aviso-medir');
+    const aviso = page.getByTestId('pregunta-medir');
     await expect(aviso).toBeVisible();
     const si = await page.getByTestId('medir-si').boundingBox();
     const no = await page.getByTestId('medir-no').boundingBox();
@@ -40,13 +42,17 @@ test.describe('con la medición disponible', () => {
     expect(r.violations).toEqual([]);
   });
 
-  test('rechazar guarda la elección, cierra el aviso y se puede cambiar en privacidad', async ({
+  test('decir que no guarda la elección, muestra Empezar y se puede cambiar en privacidad', async ({
     page,
   }) => {
-    await sembrarProgreso(page);
+    await sembrarProgreso(page, (p) => {
+      p.bienvenidaVista = false;
+    });
     await page.goto('/');
+    await expect(page.getByRole('link', { name: /Empezar/ })).toHaveCount(0);
     await page.getByTestId('medir-no').click();
-    await expect(page.getByTestId('aviso-medir')).toHaveCount(0);
+    await expect(page.getByTestId('pregunta-medir')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Empezar/ })).toBeVisible();
     expect((await leerProgreso(page)).medir).toBe('no');
 
     await page.goto('/#/legal');
@@ -56,11 +62,11 @@ test.describe('con la medición disponible', () => {
     expect((await leerProgreso(page)).medir).toBe('si');
   });
 
-  test('el aviso no aparece antes de la bienvenida', async ({ page }) => {
-    await sembrarProgreso(page, (p) => {
-      p.bienvenidaVista = false;
-    });
+  test('quien ya pasó la bienvenida no ve la pregunta ni se mide', async ({ page }) => {
+    await sembrarProgreso(page);
     await page.goto('/');
-    await expect(page.getByTestId('aviso-medir')).toHaveCount(0);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await expect(page.getByTestId('pregunta-medir')).toHaveCount(0);
+    expect((await leerProgreso(page)).medir).toBeNull();
   });
 });

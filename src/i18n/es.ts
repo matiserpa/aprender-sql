@@ -18,10 +18,10 @@ export const es = {
   'nav.glosario': 'Glosario',
   'medir.titulo': '¿Nos ayudas a mejorar Sequelo?',
   'medir.texto':
-    'Con tu permiso medimos qué pantallas se usan y dónde cuesta avanzar, con Google Analytics y Microsoft Clarity. No es para publicidad.',
+    'Con tu permiso medimos qué pantallas se usan y dónde cuesta avanzar, con Google Analytics y Microsoft Clarity. No es para publicidad y puedes cambiarlo cuando quieras.',
   'medir.mas': 'Más información',
-  'medir.aceptar': 'Aceptar',
-  'medir.rechazar': 'Rechazar',
+  'medir.si': 'Sí, ayudar a mejorar',
+  'medir.no': 'No, gracias',
   'nav.legal': 'Términos y privacidad',
   'nav.principal': 'Navegación principal',
   'nav.titulo': 'navegación',

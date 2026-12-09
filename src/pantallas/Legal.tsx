@@ -103,13 +103,26 @@ export function Legal() {
         {medicionDisponible() ? (
           <>
             <p>
-              <strong>Medición de uso (opcional).</strong> Solo si la aceptas, usamos Google
-              Analytics 4 (Google) y Microsoft Clarity (Microsoft) para saber qué pantallas se usan
-              y dónde cuesta avanzar. Guardan cookies y datos técnicos de la visita: páginas vistas,
-              clics, tipo de dispositivo y país aproximado. Clarity puede grabar la sesión de forma
-              anónima y oculta lo que escribes en el editor. No se usan para publicidad. Funcionan
-              en Estados Unidos, con sus propias políticas. Si no aceptas, no se cargan. Hoy
-              elegiste: <strong>{eleccion}</strong>.
+              <strong>Medición de uso (opcional).</strong> Solo si dices que sí en la bienvenida o
+              en esta página, usamos Google Analytics 4 (Google) y Microsoft Clarity (Microsoft)
+              para saber qué pantallas se usan y dónde cuesta avanzar. Si dices que no, no se
+              cargan. No se usan para publicidad. Funcionan en Estados Unidos, con sus propias
+              políticas. Hoy elegiste: <strong>{eleccion}</strong>.
+            </p>
+            <p>
+              <strong>Qué mide Google Analytics.</strong> Las pantallas que abres (por ejemplo, el
+              número de módulo y de ejercicio), cuánto bajas en cada pantalla y los clics en enlaces
+              que salen del sitio. Además, datos técnicos de la visita: tipo de dispositivo,
+              navegador, idioma y país o ciudad aproximados. Guarda las cookies <code>_ga</code> y{' '}
+              <code>_ga_…</code> para reconocer tu navegador en otra visita. No recibe tus consultas
+              SQL ni tus respuestas.
+            </p>
+            <p>
+              <strong>Qué mide Microsoft Clarity.</strong> Cómo se usa cada pantalla: clics,
+              desplazamiento y una grabación anónima de la sesión para ver dónde cuesta avanzar.
+              Está en modo estricto: todo el texto de la página aparece oculto en la grabación,
+              incluido lo que escribes en el editor. Guarda las cookies <code>_clck</code> y{' '}
+              <code>_clsk</code>.
             </p>
             <div>
               <button
