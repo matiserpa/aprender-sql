@@ -1,0 +1,51 @@
+name: Calidad
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  estatico:
+    name: Lint, tipos y pruebas unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: Playwright (${{ matrix.proyecto }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        proyecto: [chromium, firefox, webkit, responsive]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Instalar navegadores
+        run: npx playwright install --with-deps ${{ matrix.proyecto == 'responsive' && 'chromium' || matrix.proyecto }}
+      - name: Correr pruebas
+        run: |
+          if [ "${{ matrix.proyecto }}" = "responsive" ]; then
+            npx playwright test --project=celular --project=tablet --project=escritorio
+          else
+            npx playwright test --project=${{ matrix.proyecto }}
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reporte-playwright-${{ matrix.proyecto }}
+          path: playwright-report/
+          retention-days: 14
