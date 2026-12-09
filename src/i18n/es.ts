@@ -16,6 +16,12 @@ export const es = {
   'nav.libreCorto': 'Libre',
   'nav.progreso': 'Progreso',
   'nav.glosario': 'Glosario',
+  'medir.titulo': '¿Nos ayudas a mejorar Sequelo?',
+  'medir.texto':
+    'Con tu permiso medimos qué pantallas se usan y dónde cuesta avanzar, con Google Analytics y Microsoft Clarity. No es para publicidad.',
+  'medir.mas': 'Más información',
+  'medir.aceptar': 'Aceptar',
+  'medir.rechazar': 'Rechazar',
   'nav.legal': 'Términos y privacidad',
   'nav.principal': 'Navegación principal',
   'nav.titulo': 'navegación',

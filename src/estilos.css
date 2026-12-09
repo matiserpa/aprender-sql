@@ -1467,3 +1467,37 @@ a.archivo-fila:hover {
       border-color 0.15s;
   }
 }
+
+/* Aviso de medición: encima de las pestañas en celular y de la barra de estado en escritorio. */
+.aviso-medir {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 8;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--borde-fuerte, var(--borde));
+  border-radius: var(--r-lg, 12px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.aviso-medir p {
+  margin: 0;
+}
+.aviso-medir-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (min-width: 1024px) {
+  .aviso-medir {
+    left: auto;
+    right: 24px;
+    bottom: calc(var(--alto-estado) + 16px);
+    max-width: 440px;
+  }
+}

@@ -20,6 +20,7 @@ import {
   type Tema,
 } from './lib/progreso';
 import { registrarAcierto, registrarFallo } from './lib/repaso';
+import { activarMedicion, borrarCookiesMedicion, medicionActiva } from './lib/medicion';
 
 interface Estado {
   curso: Curso;
@@ -34,6 +35,7 @@ interface Estado {
   registrarRepaso: (id: string, acierto: boolean) => void;
   cambiarTema: (tema: Tema) => void;
   marcarBienvenida: () => void;
+  elegirMedir: (v: 'si' | 'no') => void;
   reemplazarProgreso: (p: Progreso) => void;
   borrarProgreso: () => void;
 }
@@ -64,6 +66,10 @@ export function ProveedorEstado({ SQL, children }: { SQL: SqlJsStatic; children:
   useEffect(() => {
     guardar(window.localStorage, progreso);
   }, [progreso]);
+
+  useEffect(() => {
+    if (progreso.medir === 'si') activarMedicion();
+  }, [progreso.medir]);
 
   useEffect(() => {
     const raiz = document.documentElement;
@@ -144,9 +150,26 @@ export function ProveedorEstado({ SQL, children }: { SQL: SqlJsStatic; children:
       registrarRepaso,
       cambiarTema: (tema) => setProgreso((p) => ({ ...p, tema })),
       marcarBienvenida: () => setProgreso((p) => ({ ...p, bienvenidaVista: true })),
+      elegirMedir: (v) => {
+        if (v === 'no') {
+          borrarCookiesMedicion();
+          // Los scripts ya cargados no se apagan: se guarda la elección y se recarga sin ellos.
+          if (medicionActiva()) {
+            guardar(window.localStorage, { ...progreso, medir: 'no' });
+            window.location.reload();
+            return;
+          }
+        }
+        setProgreso((p) => ({ ...p, medir: v }));
+      },
       reemplazarProgreso: (nuevo) => setProgreso(nuevo),
       borrarProgreso: () =>
-        setProgreso((p) => ({ ...progresoNuevo(), tema: p.tema, bienvenidaVista: true })),
+        setProgreso((p) => ({
+          ...progresoNuevo(),
+          tema: p.tema,
+          bienvenidaVista: true,
+          medir: p.medir,
+        })),
     }),
     [SQL, progreso, registrarEjercicio, registrarParcial, registrarRepaso],
   );

@@ -1,8 +1,11 @@
+import { useEstado } from '../estado';
+import { medicionDisponible } from '../lib/medicion';
 import { enlace } from '../ruta';
 
 /**
  * Términos y privacidad con el mismo criterio que Pontexo: un proyecto de Impulso Creativo,
  * responsable Matias Serpa Curutchet como persona humana. El texto legal queda en español.
+ * Regla: cada vez que la app trate datos de una forma nueva, este texto se revisa y se actualiza.
  */
 const LEGAL = {
   responsable: 'Matias Serpa Curutchet',
@@ -12,49 +15,142 @@ const LEGAL = {
 };
 
 export function Legal() {
+  const { progreso, elegirMedir } = useEstado();
+  const eleccion =
+    progreso.medir === 'si' ? 'aceptar' : progreso.medir === 'no' ? 'rechazar' : 'todavía nada';
+
   return (
     <div className="pila legal">
       <div className="pila-16">
         <h1>Términos de uso y privacidad</h1>
         <p className="ayuda">Última actualización: {LEGAL.actualizado}.</p>
       </div>
-      <section className="pila-16">
-        <h2 className="h3">Quién está detrás</h2>
+
+      <section className="pila-16" aria-labelledby="l-resp">
+        <h2 className="h3" id="l-resp">
+          Quién es responsable
+        </h2>
         <p>
           Sequelo es un proyecto gratuito de {LEGAL.proyecto}. El responsable es{' '}
           <strong>{LEGAL.responsable}</strong>, con domicilio en {LEGAL.domicilio}. El domicilio
-          completo se informa a pedido. Contacto: el formulario de{' '}
+          completo se informa a pedido.
+        </p>
+        <p>
+          Para consultas, reclamos o para ejercer tus derechos, escribe a través del formulario de{' '}
           <a href="https://impulsocreativo.com.ar" target="_blank" rel="noopener noreferrer">
             impulsocreativo.com.ar
           </a>
           .
         </p>
       </section>
-      <section className="pila-16">
-        <h2 className="h3">Qué datos guardamos</h2>
+
+      <section className="pila-16" aria-labelledby="l-terminos">
+        <h2 className="h3" id="l-terminos">
+          Términos de uso
+        </h2>
         <p>
-          Ninguno en servidores. No hay cuentas, ni cookies, ni publicidad, ni herramientas de
-          medición. Tu avance se guarda solo en este navegador (almacenamiento local) y nunca sale
-          de tu equipo, salvo que tú descargues el archivo de progreso.
+          <strong>Qué es Sequelo.</strong> Una herramienta gratuita para aprender y practicar SQL.
+          No es educación formal: no otorga títulos ni certificaciones, y las notas de los parciales
+          son una guía para orientarte.
         </p>
         <p>
-          Las consultas SQL se ejecutan en tu navegador con SQLite (sql.js). Las bases de práctica y
-          todos sus datos son inventados.
+          <strong>Sin promesas de resultados.</strong> Sequelo te ayuda a practicar, pero no
+          garantiza un nivel, una certificación ni un empleo.
+        </p>
+        <p>
+          <strong>Contenido.</strong> Las explicaciones y los ejercicios fueron escritos para
+          Sequelo. Puedes usarlos para estudiar. No está permitido copiarlos para venderlos ni
+          publicarlos como propios sin autorización. Las bases de práctica y todos sus datos son
+          inventados.
+        </p>
+        <p>
+          <strong>Fuentes y marcas de terceros.</strong> Cada módulo cita la documentación oficial
+          de SQLite y PostgreSQL. Sus nombres y marcas pertenecen a sus titulares. Sequelo no está
+          afiliado a ellos ni cuenta con su aval.
+        </p>
+        <p>
+          <strong>Errores y disponibilidad.</strong> Revisamos el contenido con cuidado, pero puede
+          tener errores. Si encuentras uno, avísanos. El servicio puede cambiar o interrumpirse para
+          mejorarlo. Hoy es gratis; si alguna vez se suma una opción paga, se avisará antes y será
+          opcional.
+        </p>
+        <p>
+          <strong>Ley aplicable.</strong> Se aplica la ley de la República Argentina, incluidas las
+          normas de defensa del consumidor.
         </p>
       </section>
-      <section className="pila-16">
-        <h2 className="h3">Uso del contenido</h2>
+
+      <section className="pila-16" aria-labelledby="l-privacidad">
+        <h2 className="h3" id="l-privacidad">
+          Política de privacidad
+        </h2>
         <p>
-          El contenido es educativo y se ofrece tal cual, sin garantía. Cada módulo cita la
-          documentación oficial que lo respalda. Sequelo no está afiliado a SQLite, PostgreSQL ni a
-          sus organizaciones.
+          <strong>No pedimos datos personales.</strong> No hace falta registrarse. No pedimos
+          nombre, correo ni edad.
+        </p>
+        <p>
+          <strong>Tu avance queda en tu dispositivo.</strong> Los ejercicios resueltos, las notas,
+          la racha y tus preferencias se guardan en el almacenamiento local de este navegador. No se
+          envían a ningún servidor de Sequelo. Las consultas SQL se ejecutan en tu navegador con
+          SQLite.
+        </p>
+        <p>
+          <strong>Alojamiento.</strong> El sitio se sirve desde Cloudflare, que, como cualquier
+          servidor, recibe datos técnicos de la conexión, como la dirección IP, para entregar la
+          página y protegerla de ataques. Las fuentes tipográficas están alojadas en el propio
+          sitio.
+        </p>
+        {medicionDisponible() ? (
+          <>
+            <p>
+              <strong>Medición de uso (opcional).</strong> Solo si la aceptas, usamos Google
+              Analytics 4 (Google) y Microsoft Clarity (Microsoft) para saber qué pantallas se usan
+              y dónde cuesta avanzar. Guardan cookies y datos técnicos de la visita: páginas vistas,
+              clics, tipo de dispositivo y país aproximado. Clarity puede grabar la sesión de forma
+              anónima y oculta lo que escribes en el editor. No se usan para publicidad. Funcionan
+              en Estados Unidos, con sus propias políticas. Si no aceptas, no se cargan. Hoy
+              elegiste: <strong>{eleccion}</strong>.
+            </p>
+            <div>
+              <button
+                type="button"
+                className="boton boton-secundario"
+                onClick={() => elegirMedir(progreso.medir === 'si' ? 'no' : 'si')}
+                data-testid="medir-cambiar"
+              >
+                {progreso.medir === 'si' ? 'Dejar de medir mi uso' : 'Aceptar la medición de uso'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p>
+            <strong>Sin cookies de seguimiento en esta versión.</strong> Esta copia de Sequelo no
+            usa cookies, publicidad ni herramientas de medición.
+          </p>
+        )}
+        <p>
+          <strong>Tus derechos.</strong> Según la Ley 25.326, puedes pedir acceso, rectificación y
+          supresión de tus datos. Como el avance está solo en tu dispositivo, puedes borrarlo tú
+          mismo desde <a href={enlace('progreso')}>Tu progreso</a>.
+        </p>
+        <p className="ayuda">
+          El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los
+          mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un
+          interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley
+          N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de
+          Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que
+          interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas
+          vigentes en materia de protección de datos personales.
         </p>
       </section>
-      <section className="pila-16">
-        <h2 className="h3">Borrar tu avance</h2>
+
+      <section className="pila-16" aria-labelledby="l-borrar">
+        <h2 className="h3" id="l-borrar">
+          Borrar tu avance
+        </h2>
         <p>
           Puedes borrar todo lo guardado en este navegador cuando quieras, desde{' '}
-          <a href={enlace('progreso')}>Tu progreso</a>.
+          <a href={enlace('progreso')}>Tu progreso</a>. No se puede deshacer.
         </p>
       </section>
     </div>

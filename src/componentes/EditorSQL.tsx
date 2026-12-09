@@ -130,5 +130,6 @@ export function EditorSQL({
     }
   }, [valor]);
 
-  return <div ref={caja} className="editor" />;
+  // data-clarity-mask: si la persona acepta la medición, Clarity no ve lo que escribe en el editor.
+  return <div ref={caja} className="editor" data-clarity-mask="True" />;
 }

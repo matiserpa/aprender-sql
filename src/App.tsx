@@ -12,6 +12,8 @@ import {
 } from './lib/avance';
 import { archivoEjercicio, carpetaModulo, slug } from './lib/archivos';
 import { enlace, useRuta } from './ruta';
+import { medirPagina } from './lib/medicion';
+import { AvisoMedir } from './componentes/AvisoMedir';
 import { t, type Clave } from './i18n';
 import { Icono, Logo } from './componentes/Iconos';
 import { Inicio } from './pantallas/Inicio';
@@ -226,6 +228,7 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     principal.current?.focus({ preventScroll: true });
+    medirPagina(clave);
   }, [clave]);
 
   const enlaces = (corto: boolean) =>
@@ -292,6 +295,7 @@ export function App() {
           </p>
         </footer>
       </main>
+      <AvisoMedir />
       <div className="estado" aria-hidden="true">
         <span>
           <span className="punto" />
