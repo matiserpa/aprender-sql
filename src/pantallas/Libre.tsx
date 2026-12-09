@@ -28,6 +28,11 @@ export function Libre() {
   const [salida, setSalida] = useState<ReturnType<typeof correrSobreBaseLimpia> | null>(null);
 
   const ejecutar = () => {
+    if (!codigo.replace(/--.*$/gm, '').trim()) {
+      setSalida(null);
+      setError({ tipo: 'error', error: { codigo: 'vacia', original: '' } });
+      return;
+    }
     const r = correrSobreBaseLimpia(SQL, base, codigo);
     setSalida(r);
     setError(
@@ -81,11 +86,18 @@ export function Libre() {
           {error ? (
             <Respuesta evaluacion={error} />
           ) : salida?.ok && salida.resultado ? (
-            <TablaResultado
-              resultado={salida.resultado}
-              titulo={t('res.titulo')}
-              testid="resultado-usuario"
-            />
+            <>
+              {(salida.tablas ?? 1) > 1 && (
+                <p className="salida-vacia" role="status" data-testid="varias-consultas">
+                  {t('libre.varias', { n: salida.tablas ?? 1 })}
+                </p>
+              )}
+              <TablaResultado
+                resultado={salida.resultado}
+                titulo={t('res.titulo')}
+                testid="resultado-usuario"
+              />
+            </>
           ) : salida?.ok ? (
             <p className="salida-vacia" role="status">
               {salida.cambios > 0 ? t('res.cambios', { n: salida.cambios }) : t('res.sinFilas')}

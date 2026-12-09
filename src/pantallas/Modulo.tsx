@@ -18,6 +18,7 @@ import { Icono } from '../componentes/Iconos';
 import { PasoAPaso } from '../componentes/PasoAPaso';
 import { AnimacionJoin } from '../componentes/AnimacionJoin';
 import { NoEncontrado } from './NoEncontrado';
+import { ModuloCerrado } from '../componentes/ModuloCerrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
   const { curso } = useEstado();
@@ -68,21 +69,8 @@ export function Modulo({ id }: { id: string }) {
   const indice = curso.modulos.findIndex((m) => m.id === id);
   const modulo: TModulo | undefined = curso.modulos[indice];
   if (!modulo) return <NoEncontrado />;
-  if (!modulo.disponible || !moduloAbierto(progreso, curso.modulos, indice)) {
-    return (
-      <div className="pila">
-        <h1>{modulo.titulo}</h1>
-        <p>
-          {modulo.disponible
-            ? t('aprender.bloqueado', { n: modulo.numero - 1 })
-            : t('modulo.noDisponible')}
-        </p>
-        <p>
-          <a href={enlace('aprender')}>{t('modulo.volver')}</a>
-        </p>
-      </div>
-    );
-  }
+  if (!modulo.disponible || !moduloAbierto(progreso, curso.modulos, indice))
+    return <ModuloCerrado modulo={modulo} />;
   const parcial = progreso.parciales[modulo.id];
   const puedeParcial = parcialAbierto(progreso, modulo);
 
@@ -226,8 +214,13 @@ export function Modulo({ id }: { id: string }) {
             const fuente = curso.fuentes[f];
             return fuente ? (
               <li key={f}>
-                <a href={fuente.url} target="_blank" rel="noopener noreferrer">
-                  {fuente.titulo}
+                <a
+                  className="boton boton-texto boton-fuente"
+                  href={fuente.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {fuente.titulo} <span aria-hidden="true">↗</span>
                 </a>
               </li>
             ) : null;

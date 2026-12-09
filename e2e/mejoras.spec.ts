@@ -105,3 +105,31 @@ test('el caso se resuelve paso a paso y la libreta junta las pistas', async ({ p
   const r = await new AxeBuilder({ page }).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test.describe('práctica libre: casos borde', () => {
+  test.beforeEach(async ({ page }) => {
+    await sembrarProgreso(page);
+    await page.goto('/#/libre');
+    await expect(page.getByTestId('editor-sql')).toBeVisible();
+  });
+
+  test('una consulta vacía avisa lo mismo que en los ejercicios', async ({ page }) => {
+    const ej = new PaginaEjercicio(page);
+    await ej.responder('-- nada');
+    await expect(ej.error).toBeVisible();
+  });
+
+  test('con dos consultas avisa que muestra solo la última', async ({ page }) => {
+    const ej = new PaginaEjercicio(page);
+    await ej.responder('SELECT 1; SELECT 2;');
+    await expect(page.getByTestId('varias-consultas')).toContainText('2 consultas');
+  });
+
+  test('si hay más de 200 filas avisa que recortó', async ({ page }) => {
+    const ej = new PaginaEjercicio(page);
+    await ej.responder(
+      'WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c LIMIT 500) SELECT x FROM c;',
+    );
+    await expect(page.getByTestId('filas-recortadas')).toContainText('200 filas de 500');
+  });
+});

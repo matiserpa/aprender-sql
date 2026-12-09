@@ -70,6 +70,11 @@ export function TablaResultado({
         </tbody>
       </table>
       {n === 0 && <p className="ayuda tabla-vacia">{t('res.sinFilas')}</p>}
+      {n > MAX_FILAS && (
+        <p className="ayuda tabla-vacia" data-testid="filas-recortadas">
+          {t('res.recortado', { max: MAX_FILAS, n })}
+        </p>
+      )}
     </div>
   );
 }

@@ -45,8 +45,13 @@ export function Glosario() {
                 <p>{g.definicion}</p>
                 {g.ejemplo && <code className="mono">{g.ejemplo}</code>}
                 {fuente && (
-                  <a className="ayuda" href={fuente.url} target="_blank" rel="noopener noreferrer">
-                    {t('glosario.fuente')}: {fuente.titulo}
+                  <a
+                    className="boton boton-texto boton-fuente"
+                    href={fuente.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t('glosario.fuente')}: {fuente.titulo} <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </dd>

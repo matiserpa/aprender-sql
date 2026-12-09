@@ -9,7 +9,14 @@ export interface Resultado {
 }
 
 export type Ejecucion =
-  { ok: true; resultado: Resultado | null; cambios: number } | { ok: false; error: string };
+  | {
+      ok: true;
+      resultado: Resultado | null;
+      cambios: number;
+      /** Cuántas consultas devolvieron una tabla. Se muestra solo la última. */
+      tablas?: number;
+    }
+  | { ok: false; error: string };
 
 const plantillas = new WeakMap<SqlJsStatic, Map<string, Uint8Array>>();
 
@@ -45,6 +52,7 @@ export function ejecutar(db: Database, sql: string): Ejecucion {
       ok: true,
       resultado: ultimo ? { columnas: ultimo.columns, filas: ultimo.values } : null,
       cambios,
+      tablas: resultados.length,
     };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };

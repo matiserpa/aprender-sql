@@ -563,14 +563,18 @@ main {
 .boton-secundario:hover {
   background: var(--hover);
 }
+/* Acción secundaria liviana: igual se ve como botón (borde y fondo al pasar), nunca como texto suelto. */
 .boton-texto {
   background: transparent;
   color: var(--marca);
-  padding: 0 6px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-color: var(--borde);
+  padding: 0 14px;
   justify-self: start;
   font-weight: 400;
+}
+.boton-texto:hover {
+  background: var(--hover);
+  border-color: var(--marca);
 }
 .boton-peligro {
   background: var(--mal);
@@ -900,7 +904,8 @@ a.archivo-fila:hover {
 }
 .fuentes ul {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 0;
+  list-style: none;
   display: grid;
   gap: 6px;
   font-size: 15px;
@@ -1132,6 +1137,35 @@ a.archivo-fila:hover {
   margin-left: 4px;
 }
 
+/* Inicio: avance del curso y caso abierto */
+.avance-curso {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.avance-curso .barra-avance {
+  height: 8px;
+  border-radius: 4px;
+}
+.caso-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  color: var(--texto);
+  text-decoration: none;
+}
+.caso-aviso:hover {
+  background: var(--hover);
+  border-color: var(--marca);
+}
+.caso-aviso span {
+  flex: 1;
+}
+
 /* Racha de la semana */
 .semana {
   list-style: none;
@@ -1304,6 +1338,16 @@ a.archivo-fila:hover {
   }
 }
 
+/* Enlace a una fuente oficial: con forma de botón y el ícono de "se abre afuera". */
+.boton-fuente {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  font: 400 14px var(--mono);
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
 /* Comparar tu resultado con el esperado */
 .comparar-resumen {
   margin: 0;
@@ -1437,9 +1481,9 @@ a.archivo-fila:hover {
   color: var(--texto-2);
 }
 .esquema .boton-texto {
-  min-height: 36px;
+  min-height: 40px;
   font: 400 13px var(--mono);
-  padding: 0;
+  padding: 0 12px;
 }
 .esquema .tabla-caja {
   border: 1px solid var(--borde);
@@ -1555,7 +1599,7 @@ a.archivo-fila:hover {
 .tema-opcion span {
   display: grid;
   place-items: center;
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 9px;
   border-radius: 7px;
   font: 400 13px var(--mono);
@@ -1708,7 +1752,7 @@ a.archivo-fila:hover {
   gap: 8px;
 }
 .paso-chip {
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--borde);

@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useEstado, useMotor } from '../estado';
-import { NOTA_APROBACION, notaParcial, parcialAbierto } from '../lib/avance';
+import { NOTA_APROBACION, moduloAbierto, notaParcial, parcialAbierto } from '../lib/avance';
+import { ModuloCerrado } from '../componentes/ModuloCerrado';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { enlace } from '../ruta';
 import { formatoNota, t } from '../i18n';
@@ -17,6 +18,8 @@ export function Parcial({ moduloId }: { moduloId: string }) {
   const modulo = curso.modulos.find((m) => m.id === moduloId);
   const [intento, setIntento] = useState(0);
   if (!modulo || !modulo.disponible || modulo.parcial.length === 0) return <NoEncontrado />;
+  if (!moduloAbierto(progreso, curso.modulos, curso.modulos.indexOf(modulo)))
+    return <ModuloCerrado modulo={modulo} />;
   if (!parcialAbierto(progreso, modulo)) {
     return (
       <div className="pila">

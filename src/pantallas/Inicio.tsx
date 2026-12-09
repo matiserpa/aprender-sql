@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useEstado } from '../estado';
 import { medicionDisponible } from '../lib/medicion';
-import { siguientePaso } from '../lib/avance';
+import { ejercicioResuelto, moduloCompleto, siguientePaso } from '../lib/avance';
 import { archivoEjercicio, carpetaModulo } from '../lib/archivos';
 import { hoy } from '../lib/fecha';
 import { correrSobreBaseLimpia } from '../lib/motor';
@@ -127,6 +127,14 @@ export function Inicio() {
     );
   }
 
+  const disponibles = curso.modulos.filter((m) => m.disponible);
+  const completos = disponibles.filter((m) => moduloCompleto(progreso, m)).length;
+  const caso = curso.casos.find((c) => {
+    const req = curso.modulos.find((m) => m.id === c.requiere);
+    const abierto = !req || progreso.parciales[req.id]?.aprobado === true;
+    return abierto && c.pasos.some((p) => !ejercicioResuelto(progreso, p.ejercicio.id));
+  });
+
   const destino = paso
     ? paso.tipo === 'ejercicio'
       ? enlace('ejercicio', paso.modulo.id, paso.indice + 1)
@@ -171,6 +179,32 @@ export function Inicio() {
               </>
             ) : (
               <p>{t('inicio.todoHecho')}</p>
+            )}
+            <div className="pila-8 avance-curso" data-testid="avance-curso">
+              <p className="ayuda">
+                {t('inicio.avanceCurso', { n: completos, total: disponibles.length })}
+              </p>
+              <div
+                className="barra-avance"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={disponibles.length}
+                aria-valuenow={completos}
+                aria-label={t('inicio.avanceCurso', { n: completos, total: disponibles.length })}
+              >
+                <span
+                  style={{ width: `${(completos / Math.max(1, disponibles.length)) * 100}%` }}
+                />
+              </div>
+            </div>
+            {caso && (
+              <a className="caso-aviso" href={enlace('caso', caso.id)} data-testid="caso-aviso">
+                <Icono nombre="tarea" />
+                <span>
+                  <strong>{t('inicio.casoAbierto')}</strong> {caso.titulo}
+                </span>
+                <Icono nombre="flecha" />
+              </a>
             )}
           </div>
         </section>
