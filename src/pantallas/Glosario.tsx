@@ -18,7 +18,8 @@ export function Glosario() {
 
   return (
     <div className="pila">
-      <div className="pila-16">
+      <div className="pila-8">
+        <p className="comentario">{t('glosario.comentario', { n: curso.glosario.length })}</p>
         <h1>{t('glosario.titulo')}</h1>
         <p className="destacado">{t('glosario.intro')}</p>
       </div>

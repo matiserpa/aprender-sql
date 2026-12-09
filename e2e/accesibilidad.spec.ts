@@ -59,9 +59,16 @@ test('se puede resolver un ejercicio solo con el teclado', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.keyboard.press('ControlOrMeta+Enter');
   await expect(ej.ok).toBeVisible();
-  // Desde el editor, Tab sale del editor (no queda atrapado) y llega al botón Siguiente.
-  await page.keyboard.press('Tab');
+  // El botón Ejecutar está en la cabecera del editor: Mayús+Tab vuelve a él.
+  await ej.editor.focus();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Shift+Tab');
   await expect(ej.ejecutar).toBeFocused();
+  // Desde el editor, Tab sale (no queda atrapado) y llega al botón Siguiente.
+  await ej.editor.focus();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(ej.editor).not.toBeFocused();
   for (
     let i = 0;
     i < 5 && !(await ej.siguiente.evaluate((el) => el === document.activeElement));

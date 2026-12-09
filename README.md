@@ -1,4 +1,4 @@
-# Selecto · Aprende SQL desde cero
+# Sequelo · Aprende SQL desde cero
 
 [![Calidad](https://github.com/matiserpa/aprender-sql/actions/workflows/calidad.yml/badge.svg)](https://github.com/matiserpa/aprender-sql/actions/workflows/calidad.yml)
 

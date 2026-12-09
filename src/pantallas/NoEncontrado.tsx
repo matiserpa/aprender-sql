@@ -4,10 +4,15 @@ import { t } from '../i18n';
 export function NoEncontrado({ texto }: { texto?: string }) {
   return (
     <div className="pila">
-      <h1>{texto ?? t('noEncontrado.titulo')}</h1>
-      <p>
-        <a href={enlace()}>{t('noEncontrado.volver')}</a>
-      </p>
+      <div className="pila-8">
+        <p className="comentario">404</p>
+        <h1>{texto ?? t('noEncontrado.titulo')}</h1>
+      </div>
+      <div>
+        <a className="boton boton-secundario" href={enlace()}>
+          {t('noEncontrado.volver')}
+        </a>
+      </div>
     </div>
   );
 }

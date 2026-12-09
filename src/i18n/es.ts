@@ -3,7 +3,7 @@
  * archivo (por ejemplo en.ts) con las mismas claves: TypeScript avisa si falta alguna.
  */
 export const es = {
-  'app.nombre': 'Selecto',
+  'app.nombre': 'Sequelo',
   'app.lema': 'SQL desde cero, en tu navegador',
   'app.cargando': 'Preparando la base de datos…',
   'app.errorMotor': 'No se pudo cargar el motor de SQL. Recarga la página para intentar de nuevo.',
@@ -18,6 +18,12 @@ export const es = {
   'nav.glosario': 'Glosario',
   'nav.legal': 'Términos y privacidad',
   'nav.principal': 'Navegación principal',
+  'nav.titulo': 'navegación',
+
+  'estado.motor': 'SQLite {version} · corre en tu navegador',
+  'estado.racha': 'racha: {n} d',
+  'estado.repasos': 'repasos: {n}',
+  'estado.ejecutar': 'ejecutar',
 
   'tema.etiqueta': 'Tema',
   'tema.auto': 'Automático',
@@ -31,6 +37,9 @@ export const es = {
   'inicio.paso2': 'Escribe tu consulta y ejecútala. Te corregimos en el momento.',
   'inicio.paso3': 'Aprueba el parcial y se abre el módulo siguiente.',
   'inicio.empezar': 'Empezar el módulo 1',
+  'inicio.sinCuenta': 'Gratis, sin cuenta y sin instalar nada.',
+  'inicio.ejemploAria': 'Ejemplo de una consulta y su resultado',
+  'inicio.ejemploComentario': 'trae el nombre y el precio de 4 productos',
   'inicio.hoy': 'Tu práctica de hoy',
   'inicio.continuar': 'Continuar',
   'inicio.siguienteEjercicio': 'Módulo {modulo} · Ejercicio {n}: {titulo}',
@@ -73,6 +82,13 @@ export const es = {
   'ej.ejercicio': 'Ejercicio {n} de {total}',
   'ej.base': 'Base: {base}',
   'ej.editor': 'Escribe tu consulta SQL',
+  'ej.tarea': 'tarea.md',
+  'ej.placeholder': '-- Escribe tu consulta aquí. Ejemplo: SELECT * FROM productos;',
+  'ej.pistasTitulo': 'pistas ({n}/3)',
+  'salida.titulo': 'salida',
+  'salida.vacia': 'Ejecuta tu consulta para ver el resultado aquí.',
+  'salida.tiempo': '{ms} ms',
+  'err.verOriginal': 'Ver el mensaje original de SQLite',
   'ej.ejecutar': 'Ejecutar',
   'ej.atajo': 'o Ctrl + Enter',
   'ej.limpiar': 'Borrar',
@@ -177,8 +193,10 @@ export const es = {
   'libre.intro':
     'Escribe cualquier consulta sobre las bases de práctica. Nada se guarda: cada ejecución parte de la base limpia.',
   'libre.base': 'Base de datos',
+  'libre.comentario': 'sandbox: cada ejecución parte de la base limpia',
 
   'progreso.titulo': 'Tu progreso',
+  'progreso.comentario': 'se guarda solo en este navegador',
   'progreso.modulos': 'Módulos completos',
   'progreso.ejercicios': 'Ejercicios resueltos',
   'progreso.racha': 'Racha actual',
@@ -201,6 +219,7 @@ export const es = {
   'progreso.borrado': 'Se borró tu progreso.',
   'progreso.ninguno': 'Todavía no hay avance.',
 
+  'glosario.comentario': '{n} términos, con fuente oficial',
   'glosario.titulo': 'Glosario',
   'glosario.intro': 'Las palabras de SQL explicadas en simple.',
   'glosario.buscar': 'Buscar un término',

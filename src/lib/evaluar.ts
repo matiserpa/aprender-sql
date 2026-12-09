@@ -12,6 +12,8 @@ export type Evaluacion =
       usuario: Resultado | null;
       esperado: Resultado | null;
       cambios: number;
+      /** Milisegundos que tardó la consulta del usuario. */
+      ms: number;
     };
 
 const nombresCache = new WeakMap<Base, { tablas: string[]; columnas: string[] }>();
@@ -41,7 +43,9 @@ export function evaluar(
   const limpio = codigo.replace(/--.*$/gm, '').trim();
   if (!limpio) return { tipo: 'error', error: { codigo: 'vacia', original: '' } };
 
+  const inicio = performance.now();
   const usuario = correrSobreBaseLimpia(SQL, base, codigo, ejercicio.verificar);
+  const ms = performance.now() - inicio;
   if (!usuario.ok)
     return { tipo: 'error', error: traducirError(usuario.error, nombresDeBase(SQL, base)) };
 
@@ -60,5 +64,6 @@ export function evaluar(
     usuario: usuario.resultado,
     esperado: esperado.resultado,
     cambios: usuario.cambios,
+    ms,
   };
 }

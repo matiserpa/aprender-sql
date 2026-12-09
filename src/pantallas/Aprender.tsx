@@ -1,5 +1,6 @@
 import { useEstado } from '../estado';
 import { moduloAbierto, moduloCompleto, resueltosDe } from '../lib/avance';
+import { carpetaModulo } from '../lib/archivos';
 import { enlace } from '../ruta';
 import { t } from '../i18n';
 import { Icono } from '../componentes/Iconos';
@@ -28,21 +29,14 @@ export function Aprender() {
                 : t('aprender.bloqueado', { n: m.numero - 1 });
           const contenido = (
             <>
-              <span className="modulo-num" aria-hidden="true">
-                {completo ? (
-                  <Icono nombre="check" />
-                ) : abierto ? (
-                  m.numero
-                ) : (
-                  <Icono nombre="candado" />
-                )}
-              </span>
+              <Icono nombre={abierto ? 'carpeta' : 'candado'} className="ico-carpeta" />
               <span className="modulo-texto">
-                <span className="sobre">{t('aprender.modulo', { n: m.numero })}</span>
-                <span className="modulo-titulo">{m.titulo}</span>
+                <span className="modulo-titulo">
+                  {carpetaModulo(m)}/ <span className="sr">· {m.titulo}</span>
+                </span>
                 <span className="ayuda">{m.resumen}</span>
-                <span className={`etiqueta ${completo ? 'etiqueta-ok' : ''}`}>{estado}</span>
               </span>
+              <span className={`etiqueta ${completo ? 'etiqueta-ok' : ''}`}>{estado}</span>
             </>
           );
           return (

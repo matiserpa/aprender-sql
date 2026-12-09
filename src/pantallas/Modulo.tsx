@@ -8,6 +8,7 @@ import {
   moduloAbierto,
   parcialAbierto,
 } from '../lib/avance';
+import { archivoEjercicio } from '../lib/archivos';
 import { correrSobreBaseLimpia, type Resultado } from '../lib/motor';
 import { enlace } from '../ruta';
 import { formatoNota, t } from '../i18n';
@@ -24,19 +25,32 @@ function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
     if (r.ok) setResultado(r.resultado);
   };
   return (
-    <div className="ejemplo pila-16">
-      <p className="sobre">{t('modulo.ejemplo')}</p>
-      <pre className="mono codigo">{ejemplo.sql}</pre>
-      <p className="ayuda">{ejemplo.explicacion}</p>
-      {resultado ? (
-        <TablaResultado resultado={resultado} titulo={t('res.titulo')} />
-      ) : (
-        <div>
+    <div className="panel">
+      <div className="panel-cab">
+        <span className="titulo">
+          <Icono nombre="archivo" /> {t('modulo.ejemplo')}.sql
+        </span>
+        {!resultado && (
           <button type="button" className="boton boton-secundario" onClick={ver}>
-            {t('modulo.probarEjemplo')}
+            <Icono nombre="play" /> {t('modulo.probarEjemplo')}
           </button>
-        </div>
-      )}
+        )}
+      </div>
+      <pre
+        className="codigo-vista vista-editor"
+        style={{
+          margin: 0,
+          padding: '14px 18px',
+          font: '400 15px/1.6 var(--mono)',
+          whiteSpace: 'pre-wrap',
+          background: 'var(--fondo-editor)',
+        }}
+      >
+        <span className="c">-- {ejemplo.explicacion}</span>
+        {'\n'}
+        {ejemplo.sql}
+      </pre>
+      {resultado && <TablaResultado resultado={resultado} titulo={t('res.titulo')} />}
     </div>
   );
 }
@@ -67,29 +81,34 @@ export function Modulo({ id }: { id: string }) {
   return (
     <div className="pila modulo-pagina">
       <div className="pila-16">
-        <a className="volver" href={enlace('aprender')}>
-          ← {t('modulo.volver')}
-        </a>
-        <p className="sobre">{t('aprender.modulo', { n: modulo.numero })}</p>
+        <p className="comentario">{t('aprender.modulo', { n: modulo.numero })}</p>
         <h1>{modulo.titulo}</h1>
         <p className="destacado">{modulo.resumen}</p>
       </div>
 
-      <section className="tarjeta pila-16" aria-labelledby="obj">
-        <h2 id="obj" className="h3">
-          {t('modulo.objetivos')}
-        </h2>
-        <ul className="lista-check">
-          {modulo.objetivos.map((o) => (
-            <li key={o}>
-              <Icono nombre="check" /> {o}
-            </li>
-          ))}
-        </ul>
+      <section className="panel" aria-labelledby="obj">
+        <header className="panel-cab">
+          <span className="titulo" id="obj">
+            <Icono nombre="tarea" /> {t('modulo.objetivos')}
+          </span>
+        </header>
+        <div className="panel-cuerpo">
+          <ul className="lista-check">
+            {modulo.objetivos.map((o) => (
+              <li key={o}>
+                <Icono nombre="check" /> {o}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section className="pila-16" aria-labelledby="teo">
-        <h2 id="teo">{t('modulo.teoria')}</h2>
+      <section className="panel" aria-labelledby="teo">
+        <header className="panel-cab">
+          <h2 className="titulo h3" id="teo" style={{ font: 'inherit' }}>
+            <Icono nombre="glosario" /> {t('modulo.teoria')}
+          </h2>
+        </header>
         {modulo.teoria.map((s, i) => (
           <details key={s.titulo} className="teoria" open={i === 0}>
             <summary>{s.titulo}</summary>
@@ -105,22 +124,34 @@ export function Modulo({ id }: { id: string }) {
         ))}
       </section>
 
-      <section className="pila-16" aria-labelledby="ejs">
-        <h2 id="ejs">{t('modulo.ejercicios')}</h2>
-        <ol className="ejercicios-lista">
+      <section className="panel" aria-labelledby="ejs">
+        <header className="panel-cab">
+          <h2 className="titulo" id="ejs" style={{ font: 'inherit' }}>
+            <Icono nombre="carpeta" /> {t('modulo.ejercicios')}
+          </h2>
+          <span>
+            {t('aprender.avance', {
+              hechos: modulo.ejercicios.filter((e) => ejercicioResuelto(progreso, e.id)).length,
+              total: modulo.ejercicios.length,
+            })}
+          </span>
+        </header>
+        <ol className="archivos">
           {modulo.ejercicios.map((e, i) => {
             const abierto = ejercicioAbierto(progreso, modulo, i);
             const hecho = ejercicioResuelto(progreso, e.id);
             const cuerpo = (
               <>
-                <span className={`ej-num ${hecho ? 'ej-hecho' : ''}`} aria-hidden="true">
-                  {hecho ? <Icono nombre="check" /> : abierto ? i + 1 : <Icono nombre="candado" />}
+                <span
+                  className={`marca-estado ${hecho ? 'ok' : abierto ? 'pend' : 'cerrado'}`}
+                  aria-hidden="true"
+                >
+                  {hecho ? <Icono nombre="check" /> : abierto ? null : <Icono nombre="candado" />}
                 </span>
-                <span className="ej-texto">
-                  <span>{e.titulo}</span>
-                  <span className="ayuda">
-                    {hecho ? t('modulo.resuelto') : abierto ? '' : t('modulo.ejercicioBloqueado')}
-                  </span>
+                <span>{archivoEjercicio(e, i)}</span>
+                <span className="sr">· {e.titulo}</span>
+                <span className={`lado ${hecho ? 'ok' : ''}`}>
+                  {hecho ? t('modulo.resuelto') : abierto ? '' : t('modulo.ejercicioBloqueado')}
                 </span>
               </>
             );
@@ -128,14 +159,14 @@ export function Modulo({ id }: { id: string }) {
               <li key={e.id}>
                 {abierto ? (
                   <a
-                    className="ej-fila"
+                    className="archivo-fila"
                     href={enlace('ejercicio', modulo.id, i + 1)}
                     data-testid={`ej-${e.id}`}
                   >
                     {cuerpo}
                   </a>
                 ) : (
-                  <div className="ej-fila ej-cerrado" aria-disabled="true">
+                  <div className="archivo-fila archivo-cerrado" aria-disabled="true">
                     {cuerpo}
                   </div>
                 )}
@@ -145,35 +176,40 @@ export function Modulo({ id }: { id: string }) {
         </ol>
       </section>
 
-      <section className="tarjeta pila-16" aria-labelledby="par">
-        <h2 id="par" className="h3">
-          {t('modulo.parcial')}
-        </h2>
-        <p>{t('modulo.parcialTexto', { n: modulo.parcial.length, nota: NOTA_APROBACION })}</p>
-        {parcial && (
-          <p className="etiqueta etiqueta-ok">
-            {t('modulo.parcialNota', { nota: formatoNota(parcial.mejor) })}
-          </p>
-        )}
-        {puedeParcial ? (
-          <div>
-            <a
-              className="boton boton-secundario"
-              href={enlace('parcial', modulo.id)}
-              data-testid="ir-parcial"
-            >
-              {parcial ? t('modulo.repetirParcial') : t('modulo.empezarParcial')}
-            </a>
-          </div>
-        ) : (
-          <p className="ayuda">
-            <Icono nombre="candado" /> {t('modulo.parcialBloqueado')}
-          </p>
-        )}
+      <section className={`panel ${puedeParcial ? 'panel-destacado' : ''}`} aria-labelledby="par">
+        <header className="panel-cab">
+          <h2 className="titulo" id="par" style={{ font: 'inherit' }}>
+            <Icono nombre="archivo" /> parcial.sql
+          </h2>
+          {parcial && (
+            <span className="etiqueta etiqueta-ok">
+              {t('modulo.parcialNota', { nota: formatoNota(parcial.mejor) })}
+            </span>
+          )}
+        </header>
+        <div className="panel-cuerpo pila-16">
+          <p>{t('modulo.parcialTexto', { n: modulo.parcial.length, nota: NOTA_APROBACION })}</p>
+          {puedeParcial ? (
+            <div>
+              <a
+                className="boton boton-principal"
+                href={enlace('parcial', modulo.id)}
+                data-testid="ir-parcial"
+              >
+                {parcial ? t('modulo.repetirParcial') : t('modulo.empezarParcial')}{' '}
+                <Icono nombre="flecha" />
+              </a>
+            </div>
+          ) : (
+            <p className="ayuda">
+              <Icono nombre="candado" /> {t('modulo.parcialBloqueado')}
+            </p>
+          )}
+        </div>
       </section>
 
-      <section className="pila-16 fuentes" aria-labelledby="fue">
-        <h2 id="fue" className="h3">
+      <section className="pila-8 fuentes" aria-labelledby="fue">
+        <h2 id="fue" className="comentario" style={{ fontWeight: 400 }}>
           {t('modulo.fuentes')}
         </h2>
         <ul>

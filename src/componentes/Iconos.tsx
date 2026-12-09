@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /** Íconos de trazo simple (24 px). Decorativos: siempre van con texto al lado. */
 const trazos: Record<string, string> = {
   inicio: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
@@ -12,6 +14,12 @@ const trazos: Record<string, string> = {
   fuego: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z',
   sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   luna: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  carpeta: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  archivo: 'M7 3h7l5 5v13H7zM14 3v5h5',
+  base: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  play: 'M7 4l13 8-13 8z',
+  terminal: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h4',
+  tarea: 'M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4',
   bombilla:
     'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
 };
@@ -51,7 +59,7 @@ export function Logo() {
         <rect x="7" y="8" width="6" height="16" rx="2" className="logo-col" />
         <path d="M16 10h9M16 16h9M16 22h9" className="logo-filas" />
       </svg>
-      <span>Selecto</span>
+      <span>{t('app.nombre')}</span>
     </span>
   );
 }

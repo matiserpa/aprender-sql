@@ -21,7 +21,7 @@ export function Legal() {
       <section className="pila-16">
         <h2 className="h3">Quién está detrás</h2>
         <p>
-          Selecto es un proyecto gratuito de {LEGAL.proyecto}. El responsable es{' '}
+          Sequelo es un proyecto gratuito de {LEGAL.proyecto}. El responsable es{' '}
           <strong>{LEGAL.responsable}</strong>, con domicilio en {LEGAL.domicilio}. El domicilio
           completo se informa a pedido. Contacto: el formulario de{' '}
           <a href="https://impulsocreativo.com.ar" target="_blank" rel="noopener noreferrer">
@@ -46,7 +46,7 @@ export function Legal() {
         <h2 className="h3">Uso del contenido</h2>
         <p>
           El contenido es educativo y se ofrece tal cual, sin garantía. Cada módulo cita la
-          documentación oficial que lo respalda. Selecto no está afiliado a SQLite, PostgreSQL ni a
+          documentación oficial que lo respalda. Sequelo no está afiliado a SQLite, PostgreSQL ni a
           sus organizaciones.
         </p>
       </section>

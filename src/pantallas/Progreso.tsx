@@ -22,7 +22,7 @@ export function Progreso() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `selecto-progreso-${dia}.json`;
+    a.download = `sequelo-progreso-${dia}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -42,31 +42,31 @@ export function Progreso() {
 
   return (
     <div className="pila">
-      <h1>{t('progreso.titulo')}</h1>
+      <div className="pila-8">
+        <p className="comentario">{t('progreso.comentario')}</p>
+        <h1>{t('progreso.titulo')}</h1>
+      </div>
       <dl className="cifras">
-        <div className="tarjeta">
+        <div>
           <dt>{t('progreso.modulos')}</dt>
           <dd data-testid="cifra-modulos">
             {completos} / {curso.modulos.length}
           </dd>
         </div>
-        <div className="tarjeta">
+        <div>
           <dt>{t('progreso.ejercicios')}</dt>
           <dd data-testid="cifra-ejercicios">
             {resueltos} / {totalEj}
           </dd>
         </div>
-        <div className="tarjeta">
+        <div>
           <dt>{t('progreso.racha')}</dt>
           <dd>
             {rachaVigente(progreso, dia)}
-            <span className="ayuda">
-              {' '}
-              · {t('progreso.mejorRacha', { n: progreso.racha.mejor })}
-            </span>
+            <span className="ayuda">{t('progreso.mejorRacha', { n: progreso.racha.mejor })}</span>
           </dd>
         </div>
-        <div className="tarjeta">
+        <div>
           <dt>{t('progreso.repaso')}</dt>
           <dd>{pendientes(progreso.repaso, dia).length}</dd>
         </div>
@@ -79,7 +79,7 @@ export function Progreso() {
             const hechos = resueltosDe(progreso, m);
             const nota = progreso.parciales[m.id];
             return (
-              <li key={m.id} className="tarjeta pila-16">
+              <li key={m.id} className="panel panel-cuerpo pila-16">
                 <div className="fila-entre">
                   <strong>
                     {t('aprender.modulo', { n: m.numero })} · {m.titulo}
@@ -109,7 +109,7 @@ export function Progreso() {
         </ul>
       </section>
 
-      <section className="tarjeta pila-16" aria-labelledby="gp">
+      <section className="panel panel-cuerpo pila-16" aria-labelledby="gp">
         <h2 id="gp" className="h3">
           {t('progreso.guardar')}
         </h2>

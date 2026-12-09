@@ -9,6 +9,7 @@ import { PanelEsquema, pantallaAncha, useEsquema } from '../componentes/PanelEsq
 import { Respuesta } from '../componentes/Respuesta';
 import { Texto } from '../componentes/Texto';
 import { Icono } from '../componentes/Iconos';
+import { BotonEjecutar, Salida } from '../componentes/EjercicioVista';
 import { NoEncontrado } from './NoEncontrado';
 
 export function Parcial({ moduloId }: { moduloId: string }) {
@@ -20,10 +21,14 @@ export function Parcial({ moduloId }: { moduloId: string }) {
     return (
       <div className="pila">
         <h1>{t('parcial.titulo', { n: modulo.numero })}</h1>
-        <p>{t('parcial.bloqueado')}</p>
-        <p>
-          <a href={enlace('modulo', modulo.id)}>{t('ej.volverModulo')}</a>
-        </p>
+        <div className="panel panel-cuerpo pila-16">
+          <p className="comentario">{t('parcial.bloqueado')}</p>
+          <div>
+            <a className="boton boton-secundario" href={enlace('modulo', modulo.id)}>
+              {t('ej.volverModulo')}
+            </a>
+          </div>
+        </div>
       </div>
     );
   }
@@ -89,7 +94,7 @@ function ParcialEnCurso({
     const aciertos = respuestas.filter(Boolean).length;
     return (
       <div className="pila parcial-final" data-testid="parcial-final">
-        <p className="sobre">{t('parcial.titulo', { n: modulo.numero })}</p>
+        <p className="comentario">{t('parcial.titulo', { n: modulo.numero })}</p>
         <h1 data-testid="nota">{t('parcial.nota', { nota: formatoNota(final.nota) })}</h1>
         <p className="destacado">{t('parcial.aciertos', { aciertos, total: preguntas.length })}</p>
         <div className={`aviso ${final.aprobado ? 'aviso-ok' : 'aviso-mal'}`} role="status">
@@ -121,12 +126,9 @@ function ParcialEnCurso({
 
   return (
     <div className="ejercicio">
-      <div className="ejercicio-principal pila">
-        <div className="pila-16">
-          <a className="volver" href={enlace('modulo', modulo.id)}>
-            ← {modulo.titulo}
-          </a>
-          <p className="sobre">{t('parcial.titulo', { n: modulo.numero })}</p>
+      <div className="ejercicio-principal">
+        <div className="pila-8">
+          <p className="comentario">{t('parcial.titulo', { n: modulo.numero })}</p>
           <h1 className="h2">{t('parcial.pregunta', { n: i + 1, total: preguntas.length })}</h1>
           {i === 0 && !evaluacion && (
             <p className="ayuda">{t('parcial.intro', { n: preguntas.length })}</p>
@@ -142,10 +144,29 @@ function ParcialEnCurso({
             <span style={{ width: `${((i + 1) / preguntas.length) * 100}%` }} />
           </div>
         </div>
-        <p className="enunciado" data-testid="enunciado">
-          <Texto>{pregunta.enunciado}</Texto>
-        </p>
-        <div className="pila-16">
+
+        <section className="panel" aria-labelledby="tarea-tit">
+          <header className="panel-cab">
+            <span className="titulo" id="tarea-tit">
+              <Icono nombre="tarea" /> {t('ej.tarea')}
+            </span>
+          </header>
+          <div className="panel-cuerpo">
+            <p className="enunciado" data-testid="enunciado">
+              <Texto>{pregunta.enunciado}</Texto>
+            </p>
+          </div>
+        </section>
+
+        <section className="panel" aria-labelledby="editor-tit">
+          <header className="panel-cab">
+            <span className="titulo" id="editor-tit">
+              <Icono nombre="archivo" /> {`parcial_${String(i + 1).padStart(2, '0')}.sql`}
+            </span>
+            {!respondida && (
+              <BotonEjecutar onClick={responder} texto={t('parcial.responder')} principal />
+            )}
+          </header>
           <EditorSQL
             key={pregunta.id}
             valor={codigo}
@@ -153,38 +174,25 @@ function ParcialEnCurso({
             alEjecutar={responder}
             esquema={esquema}
             etiqueta={t('ej.editor')}
-            textoVacio="SELECT …"
+            textoVacio={t('ej.placeholder')}
           />
-          {!respondida && (
-            <div className="acciones">
-              <button
-                type="button"
-                className="boton boton-principal"
-                onClick={responder}
-                data-testid="ejecutar"
-              >
-                {t('parcial.responder')}
-              </button>
-              <span className="ayuda atajo" aria-hidden="true">
-                {t('ej.atajo')}
-              </span>
-            </div>
-          )}
-        </div>
-        <div aria-live="polite" className="pila-16">
+        </section>
+
+        <Salida evaluacion={evaluacion}>
           {evaluacion && evaluacion.tipo === 'corregido' && !evaluacion.veredicto.correcto && (
-            <div className="pila-16">
+            <>
               <Respuesta evaluacion={evaluacion} mostrarEsperado={false} />
               <div className="pista pista-solucion">
-                <p>{t('parcial.mal')}</p>
-                <pre className="mono codigo">{pregunta.solucion}</pre>
+                <p className="pista-nombre">{t('parcial.mal')}</p>
+                <pre className="codigo">{pregunta.solucion}</pre>
               </div>
-            </div>
+            </>
           )}
           {evaluacion && (evaluacion.tipo === 'error' || evaluacion.veredicto.correcto) && (
             <Respuesta evaluacion={evaluacion} textoCorrecto={t('parcial.bien')} />
           )}
-        </div>
+        </Salida>
+
         {respondida && (
           <div className="acciones">
             <button
@@ -199,8 +207,10 @@ function ParcialEnCurso({
         )}
       </div>
       <aside className="ejercicio-lateral">
-        <details className="esquema-plegable" open={pantallaAncha()}>
-          <summary>{t('esquema.titulo')}</summary>
+        <details className="esquema-plegable panel" open={pantallaAncha()}>
+          <summary>
+            <Icono nombre="base" /> {base.id}.db
+          </summary>
           <PanelEsquema SQL={SQL} base={base} tablas={tablas} />
         </details>
       </aside>

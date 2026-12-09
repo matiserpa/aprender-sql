@@ -10,6 +10,8 @@ import { EditorSQL } from '../componentes/EditorSQL';
 import { PanelEsquema, pantallaAncha, useEsquema } from '../componentes/PanelEsquema';
 import { Respuesta } from '../componentes/Respuesta';
 import { TablaResultado } from '../componentes/TablaResultado';
+import { BotonEjecutar, Salida } from '../componentes/EjercicioVista';
+import { Icono } from '../componentes/Iconos';
 
 export function Libre() {
   const { SQL, curso } = useEstado();
@@ -34,10 +36,11 @@ export function Libre() {
 
   return (
     <div className="ejercicio">
-      <div className="ejercicio-principal pila">
-        <div className="pila-16">
-          <h1>{t('libre.titulo')}</h1>
-          <p className="destacado">{t('libre.intro')}</p>
+      <div className="ejercicio-principal">
+        <div className="pila-8">
+          <p className="comentario">{t('libre.comentario')}</p>
+          <h1 className="h2">{t('libre.titulo')}</h1>
+          <p className="ayuda">{t('libre.intro')}</p>
         </div>
         <div className="campo">
           <label htmlFor="base-libre">{t('libre.base')}</label>
@@ -58,7 +61,13 @@ export function Libre() {
           </select>
           <p className="ayuda">{base.descripcion}</p>
         </div>
-        <div className="pila-16">
+        <section className="panel" aria-labelledby="editor-tit">
+          <header className="panel-cab">
+            <span className="titulo" id="editor-tit">
+              <Icono nombre="archivo" /> practica_libre.sql
+            </span>
+            <BotonEjecutar onClick={ejecutar} texto={t('ej.ejecutar')} principal />
+          </header>
           <EditorSQL
             valor={codigo}
             alCambiar={setCodigo}
@@ -66,39 +75,28 @@ export function Libre() {
             esquema={esquema}
             etiqueta={t('ej.editor')}
           />
-          <div className="acciones">
-            <button
-              type="button"
-              className="boton boton-principal"
-              onClick={ejecutar}
-              data-testid="ejecutar"
-            >
-              {t('ej.ejecutar')}
-            </button>
-            <span className="ayuda atajo" aria-hidden="true">
-              {t('ej.atajo')}
-            </span>
-          </div>
-        </div>
-        <div aria-live="polite" className="pila-16">
-          {error && <Respuesta evaluacion={error} />}
-          {salida?.ok && salida.resultado && (
+        </section>
+        <Salida evaluacion={null}>
+          {error ? (
+            <Respuesta evaluacion={error} />
+          ) : salida?.ok && salida.resultado ? (
             <TablaResultado
               resultado={salida.resultado}
               titulo={t('res.titulo')}
               testid="resultado-usuario"
             />
-          )}
-          {salida?.ok && !salida.resultado && (
-            <p className="ayuda">
+          ) : salida?.ok ? (
+            <p className="salida-vacia" role="status">
               {salida.cambios > 0 ? t('res.cambios', { n: salida.cambios }) : t('res.sinFilas')}
             </p>
-          )}
-        </div>
+          ) : undefined}
+        </Salida>
       </div>
       <aside className="ejercicio-lateral">
-        <details className="esquema-plegable" open={pantallaAncha()}>
-          <summary>{t('esquema.titulo')}</summary>
+        <details className="esquema-plegable panel" open={pantallaAncha()}>
+          <summary>
+            <Icono nombre="base" /> {base.id}.db
+          </summary>
           <PanelEsquema SQL={SQL} base={base} tablas={tablas} />
         </details>
       </aside>

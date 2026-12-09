@@ -23,8 +23,8 @@ export function Repaso() {
         key={actual}
         ejercicio={enCurso.ejercicio}
         encabezado={
-          <div className="pila-16">
-            <p className="sobre">
+          <div className="pila-8">
+            <p className="comentario">
               {t('repaso.titulo')} · {t('aprender.modulo', { n: enCurso.modulo.numero })}
             </p>
             <h1 className="h2">
@@ -72,7 +72,7 @@ export function Repaso() {
 
   return (
     <div className="pila">
-      <div className="pila-16">
+      <div className="pila-8">
         <h1>{t('repaso.titulo')}</h1>
         <p className="destacado">{t('repaso.intro')}</p>
       </div>
@@ -82,14 +82,14 @@ export function Repaso() {
         </div>
       )}
       {lista.length === 0 ? (
-        <div className="tarjeta pila-16">
+        <div className="panel panel-cuerpo pila-16">
           <p>{t('repaso.nada')}</p>
           {totalProximos > 0 && (
             <p className="ayuda">{t('repaso.proximos', { n: totalProximos })}</p>
           )}
         </div>
       ) : (
-        <div className="tarjeta pila-16">
+        <div className="panel panel-cuerpo pila-16">
           <p data-testid="repaso-pendientes">{t('repaso.pendientes', { n: lista.length })}</p>
           <div>
             <button

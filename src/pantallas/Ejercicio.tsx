@@ -4,6 +4,7 @@ import { enlace } from '../ruta';
 import { t } from '../i18n';
 import { EjercicioVista } from '../componentes/EjercicioVista';
 import { Icono } from '../componentes/Iconos';
+import { archivoEjercicio } from '../lib/archivos';
 import { NoEncontrado } from './NoEncontrado';
 
 export function Ejercicio({ moduloId, numero }: { moduloId: string; numero: number }) {
@@ -29,12 +30,10 @@ export function Ejercicio({ moduloId, numero }: { moduloId: string; numero: numb
     <EjercicioVista
       key={ejercicio.id}
       ejercicio={ejercicio}
+      archivo={archivoEjercicio(ejercicio, indice)}
       encabezado={
-        <div className="pila-16">
-          <a className="volver" href={enlace('modulo', modulo.id)}>
-            ← {modulo.titulo}
-          </a>
-          <p className="sobre">{t('ej.ejercicio', { n: numero, total })}</p>
+        <div className="pila-8">
+          <p className="comentario">{t('ej.ejercicio', { n: numero, total })}</p>
           <h1 className="h2">{ejercicio.titulo}</h1>
           <div
             className="barra-avance"

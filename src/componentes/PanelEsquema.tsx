@@ -64,7 +64,7 @@ export function PanelEsquema({
                   <span className="mono">{c.nombre}</span> <span className="tipo">{c.tipo}</span>
                   {c.clavePrimaria && <span className="marca-clave"> · {t('esquema.clave')}</span>}
                   {c.referencia && (
-                    <span className="ayuda"> · {t('esquema.ref', { ref: c.referencia })}</span>
+                    <span className="ref-fk"> · {t('esquema.ref', { ref: c.referencia })}</span>
                   )}
                 </li>
               ))}

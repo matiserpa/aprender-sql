@@ -1,10 +1,10 @@
+import { useState } from 'react';
 import type { Evaluacion } from '../lib/evaluar';
 import { mensajeError, mensajeVeredicto } from '../i18n/mensajes';
 import { t } from '../i18n';
 import { TablaResultado } from './TablaResultado';
-import { Icono } from './Iconos';
 
-/** Muestra la corrección en el momento: error traducido, o resultado con su veredicto. */
+/** La salida de una ejecución, como una consola: veredicto arriba y la tabla debajo. */
 export function Respuesta({
   evaluacion,
   textoCorrecto,
@@ -14,51 +14,130 @@ export function Respuesta({
   textoCorrecto?: string;
   mostrarEsperado?: boolean;
 }) {
+  const [solapa, setSolapa] = useState<'tuyo' | 'esperado'>('tuyo');
+
   if (evaluacion.tipo === 'error') {
     const m = mensajeError(evaluacion.error);
+    const nombres = evaluacion.error.codigo === 'columna' || evaluacion.error.codigo === 'tabla';
     return (
-      <div className="aviso aviso-mal" role="alert" data-testid="respuesta-error">
-        <p className="aviso-titulo">{t('err.titulo')}</p>
-        <p>{m.principal}</p>
-        {m.sugerencia && <p className="sugerencia">{m.sugerencia}</p>}
-        {(evaluacion.error.codigo === 'columna' || evaluacion.error.codigo === 'tabla') && (
-          <p className="ayuda">{t('err.mirarEsquema')}</p>
+      <div className="consola consola-mal" role="alert" data-testid="respuesta-error">
+        <p>
+          <span className="sig" aria-hidden="true">
+            ✗
+          </span>
+          <span>
+            <span className="linea-titulo">{t('err.titulo')}.</span> {m.principal}
+          </span>
+        </p>
+        {m.sugerencia && (
+          <p>
+            <span className="sig" aria-hidden="true">
+              →
+            </span>
+            <span className="sugerencia">{m.sugerencia}</span>
+          </p>
+        )}
+        {nombres && (
+          <p className="ayuda">
+            <span className="sig" aria-hidden="true">
+              ·
+            </span>
+            <span>{t('err.mirarEsquema')}</span>
+          </p>
         )}
         {evaluacion.error.original && (
           <details className="original">
-            <summary>SQLite</summary>
-            <p className="mono">{t('err.original', { original: evaluacion.error.original })}</p>
+            <summary>{t('err.verOriginal')}</summary>
+            <p>{evaluacion.error.original}</p>
           </details>
         )}
       </div>
     );
   }
+
   const { veredicto, usuario, esperado, cambios } = evaluacion;
+  const conSolapas = !veredicto.correcto && mostrarEsperado && esperado && usuario;
   return (
-    <div className="pila-16">
+    <>
       {veredicto.correcto ? (
-        <div className="aviso aviso-ok" role="status" data-testid="respuesta-ok">
-          <p className="aviso-titulo">
-            <Icono nombre="check" /> {t('ej.correcto')}
+        <div className="consola consola-ok" role="status" data-testid="respuesta-ok">
+          <p>
+            <span className="sig" aria-hidden="true">
+              ✓
+            </span>
+            <span>
+              <span className="linea-titulo">{t('ej.correcto')}</span>{' '}
+              {textoCorrecto ?? mensajeVeredicto(veredicto)}
+            </span>
           </p>
-          <p>{textoCorrecto ?? mensajeVeredicto(veredicto)}</p>
         </div>
       ) : (
-        <div className="aviso aviso-mal" role="alert" data-testid="respuesta-mal">
-          <p className="aviso-titulo">{t('ej.casi')}</p>
-          <p>{mensajeVeredicto(veredicto)}</p>
+        <div className="consola consola-mal" role="alert" data-testid="respuesta-mal">
+          <p>
+            <span className="sig" aria-hidden="true">
+              ✗
+            </span>
+            <span>
+              <span className="linea-titulo">{t('ej.casi')}.</span> {mensajeVeredicto(veredicto)}
+            </span>
+          </p>
         </div>
       )}
-      {cambios > 0 && !usuario && <p className="ayuda">{t('res.cambios', { n: cambios })}</p>}
-      {usuario && (
-        <TablaResultado resultado={usuario} titulo={t('res.tuyo')} testid="resultado-usuario" />
+      {cambios > 0 && !usuario && (
+        <p className="salida-vacia">{t('res.cambios', { n: cambios })}</p>
       )}
-      {!veredicto.correcto && mostrarEsperado && esperado && (
-        <details className="esperado">
-          <summary>{t('res.esperado')}</summary>
-          <TablaResultado resultado={esperado} titulo={t('res.esperado')} />
-        </details>
+      {conSolapas ? (
+        <>
+          <div className="solapas" role="tablist" aria-label={t('res.titulo')}>
+            <button
+              type="button"
+              role="tab"
+              id="sol-tuyo"
+              className="solapa"
+              aria-selected={solapa === 'tuyo'}
+              aria-controls="pan-resultado"
+              onClick={() => setSolapa('tuyo')}
+            >
+              {t('res.tuyo')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="sol-esperado"
+              className="solapa"
+              aria-selected={solapa === 'esperado'}
+              aria-controls="pan-resultado"
+              onClick={() => setSolapa('esperado')}
+              data-testid="ver-esperado"
+            >
+              {t('res.esperado')}
+            </button>
+          </div>
+          <div
+            role="tabpanel"
+            id="pan-resultado"
+            aria-labelledby={solapa === 'tuyo' ? 'sol-tuyo' : 'sol-esperado'}
+          >
+            {solapa === 'tuyo' ? (
+              <TablaResultado
+                resultado={usuario}
+                titulo={t('res.tuyo')}
+                testid="resultado-usuario"
+              />
+            ) : (
+              <TablaResultado
+                resultado={esperado}
+                titulo={t('res.esperado')}
+                testid="resultado-esperado"
+              />
+            )}
+          </div>
+        </>
+      ) : (
+        usuario && (
+          <TablaResultado resultado={usuario} titulo={t('res.tuyo')} testid="resultado-usuario" />
+        )
       )}
-    </div>
+    </>
   );
 }
