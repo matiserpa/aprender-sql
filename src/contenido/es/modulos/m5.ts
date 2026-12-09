@@ -21,6 +21,31 @@ export const m5: Modulo = {
         '`JOIN` vuelve a juntar esas tablas. Después de `ON` va la condición que dice qué fila de una tabla corresponde a qué fila de la otra.',
         'Con `JOIN` solo quedan las filas que encontraron pareja en las dos tablas.',
       ],
+      visual: {
+        tipo: 'join',
+        izquierda: {
+          nombre: 'pedidos',
+          columnas: ['id', 'cliente_id'],
+          filas: [
+            [1, 1],
+            [2, 2],
+            [3, 3],
+            [4, 1],
+            [12, 99],
+          ],
+        },
+        derecha: {
+          nombre: 'clientes',
+          columnas: ['id', 'nombre'],
+          filas: [
+            [1, 'Lucía'],
+            [2, 'Tomás'],
+            [3, 'Valentina'],
+            [6, 'Joaquín'],
+          ],
+        },
+        claves: ['cliente_id', 'id'],
+      },
       ejemplo: {
         base: 'tienda',
         sql: 'SELECT pedidos.id, pedidos.fecha, clientes.nombre\nFROM pedidos\nJOIN clientes ON pedidos.cliente_id = clientes.id;',
@@ -57,6 +82,31 @@ export const m5: Modulo = {
         '`LEFT JOIN` trae **todas** las filas de la primera tabla, aunque no tengan pareja. Donde no hay pareja, las columnas de la otra tabla quedan en `NULL`.',
         'Sirve para encontrar lo que falta: clientes sin pedidos, productos que nunca se vendieron. Se filtra con `WHERE otra.id IS NULL`.',
       ],
+      visual: {
+        tipo: 'left',
+        izquierda: {
+          nombre: 'clientes',
+          columnas: ['id', 'nombre'],
+          filas: [
+            [1, 'Lucía'],
+            [2, 'Tomás'],
+            [3, 'Valentina'],
+            [6, 'Joaquín'],
+          ],
+        },
+        derecha: {
+          nombre: 'pedidos',
+          columnas: ['id', 'cliente_id'],
+          filas: [
+            [1, 1],
+            [2, 2],
+            [3, 3],
+            [4, 1],
+            [12, 99],
+          ],
+        },
+        claves: ['id', 'cliente_id'],
+      },
       ejemplo: {
         base: 'tienda',
         sql: 'SELECT c.nombre, c.apellido, p.id AS pedido\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id;',

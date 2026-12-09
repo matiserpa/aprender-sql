@@ -1,4 +1,4 @@
-import { diferenciaDias, type Dia } from './fecha';
+import { diferenciaDias, sumarDias, type Dia } from './fecha';
 import type { EstadoRepaso } from './repaso';
 
 export const VERSION_PROGRESO = 1;
@@ -151,4 +151,19 @@ export function rachaVigente(progreso: Progreso, dia: Dia): number {
   const { ultimoDia, actual } = progreso.racha;
   if (!ultimoDia) return 0;
   return diferenciaDias(ultimoDia, dia) <= 1 ? actual : 0;
+}
+
+/** Los últimos 7 días, de más viejo a hoy, marcando los que forman parte de la racha vigente. */
+export function semanaRacha(progreso: Progreso, dia: Dia): { dia: Dia; activo: boolean }[] {
+  const vigente = rachaVigente(progreso, dia);
+  const fin = progreso.racha.ultimoDia;
+  return Array.from({ length: 7 }, (_, k) => {
+    const d = sumarDias(dia, k - 6);
+    const activo =
+      vigente > 0 &&
+      fin !== null &&
+      diferenciaDias(d, fin) >= 0 &&
+      diferenciaDias(d, fin) < vigente;
+    return { dia: d, activo };
+  });
 }

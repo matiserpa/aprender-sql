@@ -107,3 +107,43 @@ export function corregir(
   }
   return { correcto: false, motivo: 'valores' };
 }
+
+export type MarcaFila = 'sobra' | 'falta' | null;
+
+export interface Comparacion {
+  /** Una marca por fila del usuario: 'sobra' si no está en el resultado esperado. */
+  usuario: MarcaFila[];
+  /** Una marca por fila esperada: 'falta' si el usuario no la devolvió. */
+  esperado: MarcaFila[];
+  sobran: number;
+  faltan: number;
+}
+
+/**
+ * Compara fila por fila sin importar el orden (cada fila cuenta una vez, como un multiconjunto).
+ * Devuelve null si las columnas no coinciden en cantidad: ahí comparar filas no tiene sentido.
+ */
+export function compararFilas(usuario: Resultado, esperado: Resultado): Comparacion | null {
+  if (usuario.columnas.length !== esperado.columnas.length) return null;
+  const filasUsuario = reordenarPorNombre(usuario, esperado.columnas) ?? usuario.filas;
+  const disponibles = new Map<string, number[]>();
+  esperado.filas.forEach((f, i) => {
+    const k = clave(f);
+    const lista = disponibles.get(k);
+    if (lista) lista.push(i);
+    else disponibles.set(k, [i]);
+  });
+  const marcasEsperado: MarcaFila[] = esperado.filas.map(() => 'falta');
+  const marcasUsuario: MarcaFila[] = filasUsuario.map((f) => {
+    const i = disponibles.get(clave(f))?.shift();
+    if (i === undefined) return 'sobra';
+    marcasEsperado[i] = null;
+    return null;
+  });
+  return {
+    usuario: marcasUsuario,
+    esperado: marcasEsperado,
+    sobran: marcasUsuario.filter(Boolean).length,
+    faltan: marcasEsperado.filter(Boolean).length,
+  };
+}

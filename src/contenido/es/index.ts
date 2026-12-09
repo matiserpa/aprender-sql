@@ -3,6 +3,8 @@ import { tienda } from './bases/tienda';
 import { eventos } from './bases/eventos';
 import { bugs } from './bases/bugs';
 import { torneo } from './bases/torneo';
+import { coworking } from './bases/coworking';
+import { casos } from './casos';
 import { fuentes } from './fuentes';
 import { glosario } from './glosario';
 import { m1 } from './modulos/m1';
@@ -19,7 +21,8 @@ import { m10 } from './modulos/m10';
 /** Curso en español neutro (trato de tú). Para sumar otro idioma, se copia esta carpeta. */
 export const curso: Curso = {
   modulos: [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10],
-  bases: { tienda, eventos, bugs, torneo },
+  casos,
+  bases: { tienda, eventos, bugs, torneo, coworking },
   fuentes,
   glosario,
 };

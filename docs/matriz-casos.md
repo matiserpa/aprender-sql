@@ -54,12 +54,17 @@ Qué se prueba en Sequelo, con qué tipo de caso y dónde está automatizado. Si
 
 ## Calidad visual, accesibilidad y velocidad
 
-| Id    | Caso                                                                      | Tipo     | Prioridad | Nivel | Dónde                                                      |
-| ----- | ------------------------------------------------------------------------- | -------- | --------- | ----- | ---------------------------------------------------------- |
-| CP-27 | Nada se sale de la pantalla en 390, 768 y 1440 px, sin errores en consola | Negativo | Alta      | E2E   | `responsive.spec.ts`                                       |
-| CP-28 | Sin violaciones WCAG 2.1 AA en claro y en oscuro                          | Negativo | Alta      | A     | `accesibilidad.spec.ts`, `tipos.spec.ts`, `etapa3.spec.ts` |
-| CP-29 | Se puede resolver un ejercicio solo con el teclado                        | Positivo | Alta      | A     | `accesibilidad.spec.ts`                                    |
-| CP-30 | Rendimiento ≥ 85, accesibilidad ≥ 95, buenas prácticas ≥ 90 en Lighthouse | Negativo | Media     | L     | `lighthouserc.json` (GitHub Actions)                       |
+| Id    | Caso                                                                                           | Tipo     | Prioridad | Nivel | Dónde                                                      |
+| ----- | ---------------------------------------------------------------------------------------------- | -------- | --------- | ----- | ---------------------------------------------------------- |
+| CP-27 | Nada se sale de la pantalla en 390, 768 y 1440 px, sin errores en consola                      | Negativo | Alta      | E2E   | `responsive.spec.ts`                                       |
+| CP-28 | Sin violaciones WCAG 2.1 AA en claro y en oscuro                                               | Negativo | Alta      | A     | `accesibilidad.spec.ts`, `tipos.spec.ts`, `etapa3.spec.ts` |
+| CP-29 | Se puede resolver un ejercicio solo con el teclado                                             | Positivo | Alta      | A     | `accesibilidad.spec.ts`                                    |
+| CP-30 | Rendimiento ≥ 85, accesibilidad ≥ 95, buenas prácticas ≥ 90 en Lighthouse                      | Negativo | Media     | L     | `lighthouserc.json` (GitHub Actions)                       |
+| CP-31 | Un resultado incorrecto se compara con el esperado y marca filas que sobran y faltan           | Negativo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/corrector.test.ts`         |
+| CP-32 | La animación de JOIN suma solo las filas con pareja y explica la que no entra                  | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
+| CP-33 | Aprobar un parcial muestra la celebración y lleva al módulo siguiente                          | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
+| CP-34 | El inicio muestra los últimos 7 días de la racha                                               | Positivo | Baja      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/progreso.test.ts`          |
+| CP-35 | El caso práctico se abre al aprobar el módulo 5, se resuelve en 5 pasos y no ensucia el repaso | Positivo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/contenido/contenido.test.ts`   |
 
 ## Lo que todavía se revisa a mano
 

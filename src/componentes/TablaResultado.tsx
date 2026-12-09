@@ -1,4 +1,5 @@
 import type { Resultado, Valor } from '../lib/motor';
+import type { MarcaFila } from '../lib/corrector';
 import { t } from '../i18n';
 
 const MAX_FILAS = 200;
@@ -13,10 +14,13 @@ export function TablaResultado({
   resultado,
   titulo,
   testid,
+  marcas,
 }: {
   resultado: Resultado;
   titulo: string;
   testid?: string;
+  /** Si viene, suma una columna que dice qué filas sobran o faltan. */
+  marcas?: MarcaFila[];
 }) {
   const n = resultado.filas.length;
   const cuenta = n === 1 ? t('res.fila') : t('res.filas', { n });
@@ -34,6 +38,11 @@ export function TablaResultado({
         </caption>
         <thead>
           <tr>
+            {marcas && (
+              <th scope="col" className="col-marca">
+                <span className="sr">{t('comp.estado')}</span>
+              </th>
+            )}
             {resultado.columnas.map((c, i) => (
               <th key={i} scope="col">
                 {c}
@@ -43,7 +52,14 @@ export function TablaResultado({
         </thead>
         <tbody>
           {resultado.filas.slice(0, MAX_FILAS).map((f, i) => (
-            <tr key={i}>
+            <tr key={i} className={marcas?.[i] ? `fila-${marcas[i]}` : undefined}>
+              {marcas && (
+                <td className="col-marca">
+                  {marcas[i] && (
+                    <span className={`marca marca-${marcas[i]}`}>{t(`comp.${marcas[i]}`)}</span>
+                  )}
+                </td>
+              )}
               {f.map((v, j) => (
                 <td key={j} className={typeof v === 'number' ? 'num' : undefined}>
                   {celda(v)}

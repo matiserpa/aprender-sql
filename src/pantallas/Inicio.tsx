@@ -5,7 +5,7 @@ import { siguientePaso } from '../lib/avance';
 import { archivoEjercicio, carpetaModulo } from '../lib/archivos';
 import { hoy } from '../lib/fecha';
 import { correrSobreBaseLimpia } from '../lib/motor';
-import { rachaVigente } from '../lib/progreso';
+import { rachaVigente, semanaRacha } from '../lib/progreso';
 import { pendientes } from '../lib/repaso';
 import { enlace } from '../ruta';
 import { t } from '../i18n';
@@ -52,6 +52,8 @@ export function Inicio() {
   const paso = siguientePaso(progreso, curso.modulos);
   const porRepasar = pendientes(progreso.repaso, dia).length;
   const racha = rachaVigente(progreso, dia);
+  const semana = semanaRacha(progreso, dia);
+  const hoyHecho = progreso.racha.ultimoDia === dia;
 
   if (!progreso.bienvenidaVista) {
     return (
@@ -180,10 +182,33 @@ export function Inicio() {
                 {t('inicio.racha')}
               </span>
             </header>
-            <div className="panel-cuerpo">
-              <p className="cifra" data-testid="racha">
+            <div className="panel-cuerpo pila-16">
+              <p className={`cifra ${racha > 0 ? 'cifra-viva' : ''}`} data-testid="racha">
                 <Icono nombre="fuego" />{' '}
                 {racha === 1 ? t('inicio.dia') : t('inicio.dias', { n: racha })}
+              </p>
+              <ol className="semana" aria-label={t('inicio.semana')} data-testid="semana">
+                {semana.map((d) => {
+                  const fecha = new Date(`${d.dia}T12:00:00`);
+                  return (
+                    <li key={d.dia} className={d.activo ? 'activo' : undefined}>
+                      <span aria-hidden="true">
+                        {fecha.toLocaleDateString('es', { weekday: 'narrow' })}
+                      </span>
+                      <span className="sr">
+                        {fecha.toLocaleDateString('es', { weekday: 'long', day: 'numeric' })}:{' '}
+                        {d.activo ? t('inicio.diaHecho') : t('inicio.diaVacio')}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="ayuda">
+                {hoyHecho
+                  ? t('inicio.rachaHoy', { n: progreso.racha.mejor })
+                  : racha > 0
+                    ? t('inicio.rachaSeguir')
+                    : t('inicio.rachaEmpezar')}
               </p>
             </div>
           </section>

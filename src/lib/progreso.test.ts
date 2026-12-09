@@ -8,6 +8,7 @@ import {
   marcarActividad,
   progresoNuevo,
   rachaVigente,
+  semanaRacha,
   validar,
 } from './progreso';
 
@@ -123,5 +124,21 @@ describe('elección de medición', () => {
     expect(validar({ ...base, medir: 'si' })?.medir).toBe('si');
     expect(validar({ ...base, medir: 'no' })?.medir).toBe('no');
     expect(validar({ ...base, medir: 'quizas' })?.medir).toBeNull();
+  });
+});
+
+describe('semana de la racha', () => {
+  it('marca los días seguidos que terminan en el último día con actividad', () => {
+    const p = progresoNuevo();
+    p.racha = { actual: 3, mejor: 3, ultimoDia: '2026-12-08' };
+    const semana = semanaRacha(p, '2026-12-09');
+    expect(semana.map((d) => d.activo)).toEqual([false, false, false, true, true, true, false]);
+    expect(semana[6]?.dia).toBe('2026-12-09');
+  });
+
+  it('no marca nada si la racha se cortó', () => {
+    const p = progresoNuevo();
+    p.racha = { actual: 4, mejor: 4, ultimoDia: '2026-12-01' };
+    expect(semanaRacha(p, '2026-12-09').some((d) => d.activo)).toBe(false);
   });
 });

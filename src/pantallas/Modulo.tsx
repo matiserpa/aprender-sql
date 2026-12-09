@@ -16,6 +16,7 @@ import { Texto } from '../componentes/Texto';
 import { TablaResultado } from '../componentes/TablaResultado';
 import { Icono } from '../componentes/Iconos';
 import { PasoAPaso } from '../componentes/PasoAPaso';
+import { AnimacionJoin } from '../componentes/AnimacionJoin';
 import { NoEncontrado } from './NoEncontrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
@@ -125,6 +126,7 @@ export function Modulo({ id }: { id: string }) {
                   <Texto>{p}</Texto>
                 </p>
               ))}
+              {s.visual && <AnimacionJoin visual={s.visual} />}
               {s.ejemplo && <Ejemplo ejemplo={s.ejemplo} />}
             </div>
           </details>

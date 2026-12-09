@@ -15,7 +15,8 @@ beforeAll(async () => {
 });
 
 const disponibles = curso.modulos.filter((m) => m.disponible);
-const todos = disponibles.flatMap((m) => [...m.ejercicios, ...m.parcial]);
+const delCaso = curso.casos.flatMap((c) => c.pasos.map((p) => p.ejercicio));
+const todos = [...disponibles.flatMap((m) => [...m.ejercicios, ...m.parcial]), ...delCaso];
 
 describe('contenido del curso', () => {
   it('cada ejecución parte de una base limpia: un DELETE no afecta a la siguiente', () => {
@@ -90,7 +91,10 @@ describe('contenido del curso', () => {
   });
 
   it('los ids de ejercicios son únicos', () => {
-    const ids = curso.modulos.flatMap((m) => [...m.ejercicios, ...m.parcial].map((e) => e.id));
+    const ids = [
+      ...curso.modulos.flatMap((m) => [...m.ejercicios, ...m.parcial].map((e) => e.id)),
+      ...delCaso.map((e) => e.id),
+    ];
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -145,5 +149,22 @@ describe('contenido del curso', () => {
       /\b(tenés|querés|podés|sabés|escribí|elegí|probá|mirá|aprobá|resolvé|empezá|usá|fijate|sumá)\b/i;
     for (const [clave, texto] of Object.entries(es)) expect(texto, clave).not.toMatch(voseo);
     expect(JSON.stringify(curso.modulos)).not.toMatch(voseo);
+    expect(JSON.stringify(curso.casos)).not.toMatch(voseo);
+  });
+
+  it('el caso de la notebook tiene una sola respuesta y pistas que llevan a ella', () => {
+    const caso = curso.casos.find((c) => c.id === 'caso1');
+    expect(caso).toBeDefined();
+    expect(curso.modulos.some((m) => m.id === caso?.requiere)).toBe(true);
+    const correr = (sql: string) => {
+      const r = correrSobreBaseLimpia(SQL, curso.bases.coworking, sql);
+      return r.ok ? (r.resultado?.filas ?? []) : [];
+    };
+    const [p1, p2, p3, p4, p5] = (caso?.pasos ?? []).map((p) => correr(p.ejercicio.solucion));
+    expect(p1).toEqual([[4, 'notebook']]);
+    expect(p2).toEqual([[14, '2026-11-20 09:10', '2026-11-20 18:40']]);
+    expect(p3?.map((f) => f[1])).toEqual(['Ferrer', 'Castro']);
+    expect(p4?.map((f) => f[1])).toEqual(['jcastro']);
+    expect(p5).toEqual([['Julián', 'Castro']]);
   });
 });

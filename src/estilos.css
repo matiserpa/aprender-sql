@@ -669,22 +669,50 @@ main {
   }
 }
 .portada h1 {
-  font-size: clamp(32px, 4.4vw, 50px);
-  line-height: 1.05;
+  font-size: clamp(32px, 3.3vw, 46px);
+  line-height: 1.08;
 }
-.pasos {
+.portada > .pila {
+  gap: 20px;
+}
+.portada .destacado {
+  font-size: 18px;
+}
+/* Pantallas anchas pero bajas (notebooks con zoom de Windows al 125%): todo entra sin bajar. */
+@media (min-width: 1100px) and (max-height: 760px) {
+  .portada > .pila {
+    gap: 14px;
+  }
+  .portada h1 {
+    font-size: clamp(30px, 2.7vw, 38px);
+  }
+  .portada .destacado {
+    font-size: 16px;
+  }
+  .portada .pasos li {
+    font-size: 15px;
+  }
+  .pregunta-medir {
+    gap: 8px;
+  }
+  .pregunta-medir p {
+    font-size: 15px;
+  }
+}
+/* Pasos de la bienvenida (no confundir con .pasos de PasoAPaso). */
+.portada .pasos {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
-.pasos li {
+.portada .pasos li {
   display: flex;
   gap: 14px;
   align-items: baseline;
 }
-.pasos li > span:first-child {
+.portada .pasos li > span:first-child {
   font: 700 14px var(--mono);
   color: var(--marca);
   flex: none;
@@ -1082,6 +1110,248 @@ a.archivo-fila:hover {
   padding: 0 14px 12px;
 }
 
+/* Caso práctico */
+.relato {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--marca);
+  background: var(--marca-suave);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-family: var(--lectura);
+}
+.pistas-caso {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.pistas-caso li {
+  font-family: var(--lectura);
+}
+.pistas-caso .boton {
+  margin-left: 4px;
+}
+
+/* Racha de la semana */
+.semana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.semana li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 32px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borde);
+  font: 700 12px var(--mono);
+  color: var(--texto-2);
+  text-transform: uppercase;
+}
+.semana li.activo {
+  background: var(--marca-suave);
+  border-color: var(--marca);
+  color: var(--marca-fuerte);
+}
+.semana li:last-child {
+  outline: 2px solid var(--borde-fuerte);
+  outline-offset: 1px;
+}
+
+/* Celebración al aprobar un parcial */
+.celebracion {
+  position: relative;
+  padding-top: 8px;
+}
+.sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 2px solid var(--ok);
+  border-radius: 999px;
+  background: var(--ok-suave);
+  color: var(--ok);
+  font: 700 15px var(--mono);
+}
+.confeti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.confeti span {
+  position: absolute;
+  top: 50%;
+  left: calc(40px + var(--k) * 14px);
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+  background: var(--marca);
+}
+.confeti span:nth-child(3n) {
+  background: var(--aviso);
+}
+.confeti span:nth-child(3n + 1) {
+  background: var(--cod-funcion);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sello {
+    animation: sello-entra 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .confeti span {
+    animation: confeti-sale 1.4s ease-out calc(var(--k) * 30ms) both;
+  }
+  @keyframes sello-entra {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
+  @keyframes confeti-sale {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc((var(--k) - 7) * 9px), -90px) rotate(calc(var(--k) * 50deg));
+    }
+  }
+}
+
+/* Animación de JOIN */
+.join-visual {
+  margin: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.join-tablas {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 700px) {
+  .join-tablas {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+.join-flecha {
+  align-self: center;
+  justify-self: center;
+  font: 700 20px var(--mono);
+  color: var(--marca);
+}
+.join-tabla {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-sm);
+}
+.join-tabla .tabla th.join-clave {
+  color: var(--marca);
+}
+.tabla tr.join-actual {
+  background: var(--marca-suave);
+  box-shadow: inset 3px 0 0 var(--marca);
+}
+.tabla tr.join-pareja {
+  background: var(--ok-suave);
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+.join-explicacion {
+  margin: 0;
+  min-height: 3em;
+  font-family: var(--lectura);
+}
+.join-resultado {
+  border: 1px solid var(--borde);
+  border-radius: var(--r-sm);
+  max-height: 260px;
+}
+.join-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .join-tabla tr,
+  .join-resultado tr {
+    transition: background-color 0.3s ease;
+  }
+  .tabla tr.join-nueva {
+    animation: join-entra 0.5s ease;
+  }
+  @keyframes join-entra {
+    from {
+      background: var(--marca-suave);
+      transform: translateY(-4px);
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Comparar tu resultado con el esperado */
+.comparar-resumen {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--borde);
+  font-family: var(--lectura);
+  color: var(--texto);
+}
+.comparar-tablas {
+  display: grid;
+  gap: 1px;
+  background: var(--borde);
+  border-top: 1px solid var(--borde);
+}
+.comparar-tablas .tabla-caja {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .comparar-tablas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.tabla .col-marca {
+  width: 1%;
+  padding-right: 4px;
+}
+.marca {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: 700 12px var(--mono);
+  border: 1px solid currentColor;
+}
+.marca-sobra {
+  color: var(--mal);
+  background: var(--mal-suave);
+}
+.marca-falta {
+  color: var(--aviso);
+  background: var(--aviso-suave);
+}
+.tabla tr.fila-sobra {
+  background: var(--mal-suave);
+}
+.tabla tr.fila-falta {
+  background: var(--aviso-suave);
+}
+
 /* Explorador de la base */
 .esquema-plegable > summary {
   cursor: pointer;
@@ -1471,7 +1741,10 @@ a.archivo-fila:hover {
 /* Pregunta de medición dentro de la bienvenida: dos botones iguales. */
 .pregunta-medir {
   display: grid;
-  gap: 12px;
+  gap: 10px;
+}
+.pregunta-medir.panel-cuerpo {
+  padding: 16px 20px;
 }
 .pregunta-medir p {
   margin: 0;
