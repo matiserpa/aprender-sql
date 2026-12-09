@@ -4,7 +4,7 @@
  * pruebas automáticas: para sumar un ejercicio no hace falta tocar componentes.
  */
 
-export type IdBase = 'tienda' | 'eventos' | 'bugs';
+export type IdBase = 'tienda' | 'eventos' | 'bugs' | 'torneo';
 
 export interface Base {
   id: IdBase;

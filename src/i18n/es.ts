@@ -44,7 +44,8 @@ export const es = {
   'inicio.continuar': 'Continuar',
   'inicio.siguienteEjercicio': 'Módulo {modulo} · Ejercicio {n}: {titulo}',
   'inicio.siguienteParcial': 'Módulo {modulo} · Parcial',
-  'inicio.todoHecho': 'Terminaste todo lo disponible. Pronto llegan más módulos.',
+  'inicio.todoHecho':
+    'Terminaste el curso completo, con el proyecto final incluido. Sigue practicando en la práctica libre.',
   'inicio.repasoPendiente': 'Tienes {n} ejercicios para repasar hoy.',
   'inicio.repasoUno': 'Tienes 1 ejercicio para repasar hoy.',
   'inicio.repasoNada': 'No tienes repasos pendientes hoy.',

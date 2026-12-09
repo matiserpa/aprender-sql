@@ -117,4 +117,102 @@ export const glosario: TerminoGlosario[] = [
       'Tabla que devuelve una consulta. Existe solo en la respuesta: no queda guardada en la base.',
     fuente: 'pgSelect',
   },
+  {
+    termino: 'WHERE',
+    definicion: 'Filtra las filas: solo quedan las que cumplen la condición.',
+    ejemplo: 'WHERE precio > 50',
+    fuente: 'sqliteSelect',
+  },
+  {
+    termino: 'ORDER BY',
+    definicion: 'Ordena el resultado por una o más columnas. DESC ordena de mayor a menor.',
+    ejemplo: 'ORDER BY precio DESC',
+    fuente: 'sqliteSelect',
+  },
+  {
+    termino: 'LIMIT',
+    definicion: 'Corta el resultado a una cantidad de filas. Con OFFSET se saltean las primeras.',
+    ejemplo: 'LIMIT 3',
+    fuente: 'sqliteSelect',
+  },
+  {
+    termino: 'GROUP BY',
+    definicion: 'Junta las filas que tienen el mismo valor para calcular un resumen por grupo.',
+    ejemplo: 'GROUP BY categoria',
+    fuente: 'sqliteAgregados',
+  },
+  {
+    termino: 'HAVING',
+    definicion: 'Filtra grupos después de GROUP BY, usando funciones de resumen.',
+    ejemplo: 'HAVING COUNT(*) > 2',
+    fuente: 'sqliteSelect',
+  },
+  {
+    termino: 'JOIN',
+    definicion:
+      'Une filas de dos tablas que se corresponden según una condición escrita después de ON.',
+    ejemplo: 'JOIN clientes c ON c.id = p.cliente_id',
+    fuente: 'pgJoins',
+  },
+  {
+    termino: 'LEFT JOIN',
+    definicion:
+      'Como JOIN, pero conserva todas las filas de la primera tabla. Donde no hay pareja, deja NULL.',
+    fuente: 'pgJoins',
+  },
+  {
+    termino: 'Subconsulta',
+    definicion: 'Un SELECT entre paréntesis dentro de otra consulta. Se usa su resultado.',
+    ejemplo: 'WHERE precio > (SELECT AVG(precio) FROM productos)',
+    fuente: 'pgSubconsultas',
+  },
+  {
+    termino: 'CASE',
+    definicion: 'Elige un valor según condiciones, en orden. Termina con END.',
+    ejemplo: "CASE WHEN precio >= 100 THEN 'caro' ELSE 'barato' END",
+    fuente: 'pgCondicionales',
+  },
+  {
+    termino: 'UNION ALL',
+    definicion:
+      'Pone las filas de una consulta debajo de las de otra. UNION, sin ALL, quita las repetidas.',
+    fuente: 'pgUnion',
+  },
+  {
+    termino: 'INSERT',
+    definicion: 'Agrega filas nuevas a una tabla.',
+    ejemplo: "INSERT INTO proyectos (nombre, equipo) VALUES ('App', 'Datos')",
+    fuente: 'sqliteInsert',
+  },
+  {
+    termino: 'UPDATE',
+    definicion: 'Cambia datos de las filas que cumplen el WHERE. Sin WHERE, cambia toda la tabla.',
+    ejemplo: "UPDATE bugs SET estado = 'cerrado' WHERE id = 6",
+    fuente: 'sqliteUpdate',
+  },
+  {
+    termino: 'DELETE',
+    definicion: 'Borra las filas que cumplen el WHERE. Sin WHERE, borra toda la tabla.',
+    ejemplo: "DELETE FROM bugs WHERE estado = 'duplicado'",
+    fuente: 'sqliteDelete',
+  },
+  {
+    termino: 'CTE (WITH)',
+    definicion:
+      'Consulta con nombre que se define antes de la consulta principal y se usa como una tabla.',
+    fuente: 'sqliteWith',
+  },
+  {
+    termino: 'Función de ventana',
+    definicion:
+      'Calcula sobre un grupo de filas sin juntarlas: cada fila conserva su lugar. Se escribe con OVER.',
+    ejemplo: 'ROW_NUMBER() OVER (ORDER BY precio DESC)',
+    fuente: 'sqliteVentanas',
+  },
+  {
+    termino: 'Vista',
+    definicion:
+      'Consulta guardada con nombre que se consulta como una tabla. No guarda una copia de los datos.',
+    fuente: 'sqliteVistas',
+  },
 ];

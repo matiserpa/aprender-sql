@@ -206,7 +206,7 @@ function ParcialEnCurso({
           </div>
         )}
       </div>
-      <aside className="ejercicio-lateral">
+      <aside className="ejercicio-lateral" aria-label={t('esquema.titulo')}>
         <details className="esquema-plegable panel" open={pantallaAncha()}>
           <summary>
             <Icono nombre="base" /> {base.id}.db
