@@ -1,49 +1,14 @@
-import { useMemo } from 'react';
 import { useEstado } from '../estado';
 import { medicionDisponible } from '../lib/medicion';
 import { ejercicioResuelto, moduloCompleto, siguientePaso } from '../lib/avance';
 import { archivoEjercicio, carpetaModulo } from '../lib/archivos';
 import { hoy } from '../lib/fecha';
-import { correrSobreBaseLimpia } from '../lib/motor';
 import { rachaVigente, semanaRacha } from '../lib/progreso';
 import { pendientes } from '../lib/repaso';
 import { enlace } from '../ruta';
 import { t } from '../i18n';
 import { Icono } from '../componentes/Iconos';
-import { TablaResultado } from '../componentes/TablaResultado';
-
-const CONSULTA_PORTADA = 'SELECT nombre, precio\nFROM productos\nLIMIT 4;';
-
-/** La portada muestra una consulta real ejecutada sobre la base de práctica: lo que vas a hacer. */
-function VentanaEjemplo() {
-  const { SQL, curso } = useEstado();
-  const r = useMemo(
-    () => (SQL ? correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA) : null),
-    [SQL, curso],
-  );
-  return (
-    <figure
-      className="panel vista-editor"
-      style={{ margin: 0 }}
-      aria-label={t('inicio.ejemploAria')}
-    >
-      <div className="panel-cab">
-        <span className="titulo">
-          <Icono nombre="archivo" /> primera_consulta.sql
-        </span>
-        <span>tienda.db</span>
-      </div>
-      <pre className="codigo-vista">
-        <span className="c">-- {t('inicio.ejemploComentario')}</span>
-        {'\n'}
-        <span className="k">SELECT</span> nombre, precio{'\n'}
-        <span className="k">FROM</span> productos{'\n'}
-        <span className="k">LIMIT</span> <span className="n">4</span>;
-      </pre>
-      {r?.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
-    </figure>
-  );
-}
+import { PortadaViva } from '../componentes/PortadaViva';
 
 export function Inicio() {
   const { progreso, curso, marcarBienvenida, elegirMedir } = useEstado();
@@ -122,7 +87,7 @@ export function Inicio() {
             </div>
           )}
         </div>
-        <VentanaEjemplo />
+        <PortadaViva />
       </div>
     );
   }

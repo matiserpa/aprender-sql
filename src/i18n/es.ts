@@ -46,6 +46,13 @@ export const es = {
   'inicio.sinCuenta': 'Gratis, sin cuenta y sin instalar nada.',
   'inicio.ejemploAria': 'Ejemplo de una consulta y su resultado',
   'inicio.ejemploComentario': 'trae el nombre y el precio de 4 productos',
+  'inicio.editarAria': 'Consulta de ejemplo. Puedes editarla y ejecutarla con Ctrl + Enter.',
+  'inicio.probar': 'Prueba:',
+  'inicio.probarAria': 'Otras consultas para probar',
+  'inicio.consulta.primeros': '4 productos',
+  'inicio.consulta.caros': 'Los más caros',
+  'inicio.consulta.categorias': 'Por categoría',
+  'inicio.esperando': 'Ejecutando la consulta…',
   'inicio.hoy': 'Tu práctica de hoy',
   'inicio.continuar': 'Continuar',
   'inicio.siguienteEjercicio': 'Módulo {modulo} · Ejercicio {n}: {titulo}',
@@ -68,6 +75,14 @@ export const es = {
   'inicio.rachaEmpezar': 'Resuelve un ejercicio para empezar una racha.',
 
   'aprender.titulo': 'Módulos',
+  'aprender.comentario': 'tu camino',
+  'aprender.camino': 'Camino del curso',
+  'aprender.aqui': 'Estás aquí',
+  'aprender.meta': 'Meta',
+  'aprender.casoEtiqueta': 'Caso práctico',
+  'aprender.metaTitulo': 'Meta: resolver un proyecto completo',
+  'aprender.metaTexto':
+    'Al final del camino analizas un torneo entero con SQL: tablas cruzadas, datos que faltan y preguntas reales.',
   'aprender.intro':
     'Cada módulo tiene una explicación, ejercicios y un parcial. Apruébalo para abrir el siguiente.',
   'aprender.modulo': 'Módulo {n}',
