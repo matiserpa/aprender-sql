@@ -54,21 +54,21 @@ Qué se prueba en Sequelo, con qué tipo de caso y dónde está automatizado. Si
 
 ## Calidad visual, accesibilidad y velocidad
 
-| Id    | Caso                                                                                           | Tipo     | Prioridad | Nivel | Dónde                                                      |
-| ----- | ---------------------------------------------------------------------------------------------- | -------- | --------- | ----- | ---------------------------------------------------------- |
-| CP-27 | Nada se sale de la pantalla en 390, 768 y 1440 px, sin errores en consola                      | Negativo | Alta      | E2E   | `responsive.spec.ts`                                       |
-| CP-28 | Sin violaciones WCAG 2.1 AA en claro y en oscuro                                               | Negativo | Alta      | A     | `accesibilidad.spec.ts`, `tipos.spec.ts`, `etapa3.spec.ts` |
-| CP-29 | Se puede resolver un ejercicio solo con el teclado                                             | Positivo | Alta      | A     | `accesibilidad.spec.ts`                                    |
-| CP-30 | Rendimiento ≥ 85, accesibilidad ≥ 95, buenas prácticas ≥ 90 en Lighthouse                      | Negativo | Media     | L     | `lighthouserc.json` (GitHub Actions)                       |
-| CP-31 | Un resultado incorrecto se compara con el esperado y marca filas que sobran y faltan           | Negativo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/corrector.test.ts`         |
-| CP-32 | La animación de JOIN suma solo las filas con pareja y explica la que no entra                  | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
-| CP-33 | Aprobar un parcial muestra la celebración y lleva al módulo siguiente                          | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
-| CP-34 | El inicio muestra los últimos 7 días de la racha                                               | Positivo | Baja      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/progreso.test.ts`          |
-| CP-35 | El caso práctico se abre al aprobar el módulo 5, se resuelve en 5 pasos y no ensucia el repaso | Positivo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/contenido/contenido.test.ts`   |
-| CP-36 | Portada viva | Abrir la bienvenida | La consulta se escribe sola, se ejecuta y muestra 4 filas; se puede editar y ejecutar con Ctrl + Enter | e2e/impacto.spec.ts |
-| CP-37 | Mapa del curso | Abrir Aprender con m1–m5 aprobados | Camino con "Estás aquí" en m6, caso después de m5 y meta en m10 | e2e/impacto.spec.ts |
-| CP-38 | Diagrama de tablas | Abrir el módulo 5 | 4 tablas de tienda.db y 3 líneas de claves foráneas | e2e/impacto.spec.ts |
-| CP-39 | Insignias y tarjeta | Progreso con 1 módulo y con todos | Insignias según avance; la tarjeta solo se abre al terminar y aclara que no es un título | e2e/impacto.spec.ts |
+| Id    | Caso                                                                                                | Tipo     | Prioridad | Nivel | Dónde                                                      |
+| ----- | --------------------------------------------------------------------------------------------------- | -------- | --------- | ----- | ---------------------------------------------------------- |
+| CP-27 | Nada se sale de la pantalla en 390, 768 y 1440 px, sin errores en consola                           | Negativo | Alta      | E2E   | `responsive.spec.ts`                                       |
+| CP-28 | Sin violaciones WCAG 2.1 AA en claro y en oscuro                                                    | Negativo | Alta      | A     | `accesibilidad.spec.ts`, `tipos.spec.ts`, `etapa3.spec.ts` |
+| CP-29 | Se puede resolver un ejercicio solo con el teclado                                                  | Positivo | Alta      | A     | `accesibilidad.spec.ts`                                    |
+| CP-30 | Rendimiento ≥ 85, accesibilidad ≥ 95, buenas prácticas ≥ 90 en Lighthouse                           | Negativo | Media     | L     | `lighthouserc.json` (GitHub Actions)                       |
+| CP-31 | Un resultado incorrecto se compara con el esperado y marca filas que sobran y faltan                | Negativo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/corrector.test.ts`         |
+| CP-32 | La animación de JOIN suma solo las filas con pareja y explica la que no entra                       | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
+| CP-33 | Aprobar un parcial muestra la celebración y lleva al módulo siguiente                               | Positivo | Media     | E2E   | `e2e/mejoras.spec.ts`                                      |
+| CP-34 | El inicio muestra los últimos 7 días de la racha                                                    | Positivo | Baja      | E2E   | `e2e/mejoras.spec.ts`, `src/lib/progreso.test.ts`          |
+| CP-35 | El caso práctico se abre al aprobar el módulo 5, se resuelve en 5 pasos y no ensucia el repaso      | Positivo | Alta      | E2E   | `e2e/mejoras.spec.ts`, `src/contenido/contenido.test.ts`   |
+| CP-36 | La portada escribe la consulta sola, la ejecuta y se puede editar y ejecutar                        | Positivo | Media     | U/E2E | `resaltar.test.ts`, `e2e/impacto.spec.ts`                  |
+| CP-37 | Aprender muestra el camino con "Estás aquí", el caso después del módulo 5 y la meta                 | Positivo | Media     | E2E   | `e2e/impacto.spec.ts`                                      |
+| CP-38 | El módulo muestra el diagrama de tablas con una línea por clave foránea                             | Positivo | Baja      | E2E   | `e2e/impacto.spec.ts`                                      |
+| CP-39 | Las insignias siguen el avance y la tarjeta solo se abre al terminar, aclarando que no es un título | Positivo | Media     | U/E2E | `logros.test.ts`, `e2e/impacto.spec.ts`                    |
 
 ## Lo que todavía se revisa a mano
 
