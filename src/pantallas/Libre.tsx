@@ -1,0 +1,105 @@
+import { useMemo, useState } from 'react';
+import type { IdBase } from '../contenido/tipos';
+import { useEstado } from '../estado';
+import { nombresDeBase } from '../lib/evaluar';
+import { traducirError } from '../lib/errores';
+import { correrSobreBaseLimpia } from '../lib/motor';
+import type { Evaluacion } from '../lib/evaluar';
+import { t } from '../i18n';
+import { EditorSQL } from '../componentes/EditorSQL';
+import { PanelEsquema, pantallaAncha, useEsquema } from '../componentes/PanelEsquema';
+import { Respuesta } from '../componentes/Respuesta';
+import { TablaResultado } from '../componentes/TablaResultado';
+import { BotonEjecutar, Salida } from '../componentes/EjercicioVista';
+import { Icono } from '../componentes/Iconos';
+
+export function Libre() {
+  const { SQL, curso } = useEstado();
+  const [idBase, setIdBase] = useState<IdBase>('tienda');
+  const base = curso.bases[idBase];
+  const tablas = useEsquema(SQL, base);
+  const esquema = useMemo(
+    () => Object.fromEntries(tablas.map((tb) => [tb.nombre, tb.columnas.map((c) => c.nombre)])),
+    [tablas],
+  );
+  const [codigo, setCodigo] = useState('SELECT * FROM clientes;');
+  const [error, setError] = useState<Evaluacion | null>(null);
+  const [salida, setSalida] = useState<ReturnType<typeof correrSobreBaseLimpia> | null>(null);
+
+  const ejecutar = () => {
+    const r = correrSobreBaseLimpia(SQL, base, codigo);
+    setSalida(r);
+    setError(
+      r.ok ? null : { tipo: 'error', error: traducirError(r.error, nombresDeBase(SQL, base)) },
+    );
+  };
+
+  return (
+    <div className="ejercicio">
+      <div className="ejercicio-principal">
+        <div className="pila-8">
+          <p className="comentario">{t('libre.comentario')}</p>
+          <h1 className="h2">{t('libre.titulo')}</h1>
+          <p className="ayuda">{t('libre.intro')}</p>
+        </div>
+        <div className="campo">
+          <label htmlFor="base-libre">{t('libre.base')}</label>
+          <select
+            id="base-libre"
+            value={idBase}
+            onChange={(e) => {
+              setIdBase(e.target.value as IdBase);
+              setSalida(null);
+              setError(null);
+            }}
+          >
+            {Object.values(curso.bases).map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.nombre}
+              </option>
+            ))}
+          </select>
+          <p className="ayuda">{base.descripcion}</p>
+        </div>
+        <section className="panel" aria-labelledby="editor-tit">
+          <header className="panel-cab">
+            <span className="titulo" id="editor-tit">
+              <Icono nombre="archivo" /> practica_libre.sql
+            </span>
+            <BotonEjecutar onClick={ejecutar} texto={t('ej.ejecutar')} principal />
+          </header>
+          <EditorSQL
+            valor={codigo}
+            alCambiar={setCodigo}
+            alEjecutar={ejecutar}
+            esquema={esquema}
+            etiqueta={t('ej.editor')}
+          />
+        </section>
+        <Salida evaluacion={null}>
+          {error ? (
+            <Respuesta evaluacion={error} />
+          ) : salida?.ok && salida.resultado ? (
+            <TablaResultado
+              resultado={salida.resultado}
+              titulo={t('res.titulo')}
+              testid="resultado-usuario"
+            />
+          ) : salida?.ok ? (
+            <p className="salida-vacia" role="status">
+              {salida.cambios > 0 ? t('res.cambios', { n: salida.cambios }) : t('res.sinFilas')}
+            </p>
+          ) : undefined}
+        </Salida>
+      </div>
+      <aside className="ejercicio-lateral">
+        <details className="esquema-plegable panel" open={pantallaAncha()}>
+          <summary>
+            <Icono nombre="base" /> {base.id}.db
+          </summary>
+          <PanelEsquema SQL={SQL} base={base} tablas={tablas} />
+        </details>
+      </aside>
+    </div>
+  );
+}
