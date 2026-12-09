@@ -51,4 +51,24 @@ export const fuentes: Record<string, Fuente> = {
     titulo: 'SQLite Documentation · SQLite Foreign Key Support',
     url: 'https://www.sqlite.org/foreignkeys.html',
   },
+  sqliteAgregados: {
+    id: 'sqliteAgregados',
+    titulo: 'SQLite Documentation · Built-in Aggregate Functions',
+    url: 'https://www.sqlite.org/lang_aggfunc.html',
+  },
+  sqliteFunciones: {
+    id: 'sqliteFunciones',
+    titulo: 'SQLite Documentation · Built-In Scalar SQL Functions',
+    url: 'https://www.sqlite.org/lang_corefunc.html',
+  },
+  sqliteNull: {
+    id: 'sqliteNull',
+    titulo: 'SQLite Documentation · NULL Handling in SQLite',
+    url: 'https://www.sqlite.org/nulls.html',
+  },
+  pgAgregados: {
+    id: 'pgAgregados',
+    titulo: 'PostgreSQL Documentation · Tutorial: Aggregate Functions',
+    url: 'https://www.postgresql.org/docs/current/tutorial-agg.html',
+  },
 };

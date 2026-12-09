@@ -20,6 +20,21 @@ export interface Fuente {
   url: string;
 }
 
+/**
+ * Tipos de ejercicio (respaldo: ver docs/respaldo-academico.md):
+ * - escribir: escribir la consulta desde cero (por defecto).
+ * - corregir: la consulta de `inicial` corre pero da mal; hay que encontrar el error.
+ * - ordenar: armar la consulta con los `bloques` desordenados (problema de Parsons).
+ * - predecir: leer la consulta `solucion` y elegir qué devuelve entre `opciones`.
+ */
+export type TipoEjercicio = 'escribir' | 'corregir' | 'ordenar' | 'predecir';
+
+/** Un paso de la ejecución: la consulta muestra cómo queda la tabla en esa etapa. */
+export interface Paso {
+  titulo: string;
+  sql: string;
+}
+
 export interface Ejercicio {
   /** Único en todo el curso, por ejemplo "m1-e03". Se usa para guardar el progreso. */
   id: string;
@@ -41,13 +56,21 @@ export interface Ejercicio {
   inicial?: string;
   /** Pista y pista fuerte. La solución es el tercer nivel. */
   pistas: [string, string];
+  tipo?: TipoEjercicio;
+  /** ordenar: partes de la solución EN ORDEN. Se muestran mezcladas. */
+  bloques?: string[];
+  /** predecir: respuestas posibles e índice de la correcta. */
+  opciones?: string[];
+  correcta?: number;
+  /** Ejecución paso a paso que se muestra al resolver el ejercicio. */
+  pasos?: Paso[];
 }
 
 export interface Seccion {
   titulo: string;
   /** Párrafos cortos. Se admite `código` entre comillas invertidas. */
   texto: string[];
-  ejemplo?: { sql: string; base: IdBase; explicacion: string };
+  ejemplo?: { sql: string; base: IdBase; explicacion: string; pasos?: Paso[] };
 }
 
 export interface Modulo {

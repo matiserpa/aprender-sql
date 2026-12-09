@@ -21,8 +21,8 @@ export async function sembrarProgreso(page: Page, cambios: (p: Progreso) => void
   );
 }
 
-export function ejerciciosResueltos(p: Progreso) {
-  for (const e of m1.ejercicios) {
+export function ejerciciosResueltos(p: Progreso, modulo = m1, hasta = modulo.ejercicios.length) {
+  for (const e of modulo.ejercicios.slice(0, hasta)) {
     p.ejercicios[e.id] = {
       resuelto: true,
       intentos: 1,
@@ -36,3 +36,11 @@ export function ejerciciosResueltos(p: Progreso) {
 export async function leerProgreso(page: Page): Promise<Progreso> {
   return page.evaluate((clave) => JSON.parse(localStorage.getItem(clave) ?? '{}'), CLAVE_STORAGE);
 }
+
+/** Deja el módulo completo: ejercicios resueltos y parcial aprobado. */
+export function moduloAprobado(p: Progreso, modulo = m1) {
+  ejerciciosResueltos(p, modulo);
+  p.parciales[modulo.id] = { nota: 10, mejor: 10, aprobado: true, fecha: hoy() };
+}
+
+export const modulo = (id: string) => curso.modulos.find((m) => m.id === id)!;

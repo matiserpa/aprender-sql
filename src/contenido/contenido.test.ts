@@ -32,11 +32,48 @@ describe('contenido del curso', () => {
 
   it('un SELECT * no aprueba ejercicios que piden columnas puntuales', () => {
     for (const e of todos) {
-      if (/^SELECT \*/i.test(e.solucion.trim())) continue;
+      if (/^SELECT \*/i.test(e.solucion.trim()) || e.tipo === 'predecir') continue;
       const tabla = e.solucion.match(/FROM\s+(\w+)/i)?.[1];
       const r = evaluar(SQL, curso.bases[e.base], e, `SELECT * FROM ${tabla};`);
       expect(r.tipo === 'corregido' && r.veredicto.correcto, e.id).toBe(false);
     }
+  });
+
+  it('cada tipo de ejercicio trae lo que necesita y funciona', () => {
+    for (const e of todos) {
+      const base = curso.bases[e.base];
+      const tipo = e.tipo ?? 'escribir';
+      if (tipo === 'corregir') {
+        expect(e.inicial, e.id).toBeDefined();
+        const r = evaluar(SQL, base, e, e.inicial ?? '');
+        // La consulta con el error no aprueba: da otro resultado o un error de SQLite.
+        expect(r.tipo === 'corregido' && r.veredicto.correcto, e.id).toBe(false);
+      }
+      if (tipo === 'ordenar') {
+        expect(e.bloques?.length ?? 0, e.id).toBeGreaterThanOrEqual(3);
+        const r = evaluar(SQL, base, e, (e.bloques ?? []).join('\n'));
+        expect(r.tipo === 'corregido' && r.veredicto.correcto, e.id).toBe(true);
+        expect(new Set(e.bloques).size, `${e.id}: bloques repetidos`).toBe(e.bloques?.length);
+      }
+      if (tipo === 'predecir') {
+        const n = e.opciones?.length ?? 0;
+        expect(n, e.id).toBeGreaterThanOrEqual(3);
+        expect(n, e.id).toBeLessThanOrEqual(4);
+        expect(e.correcta, e.id).toBeGreaterThanOrEqual(0);
+        expect(e.correcta, e.id).toBeLessThan(n);
+        expect(new Set(e.opciones).size, e.id).toBe(n);
+      }
+      for (const p of e.pasos ?? []) {
+        const r = correrSobreBaseLimpia(SQL, base, p.sql);
+        expect(r.ok && (r.resultado?.filas.length ?? 0) > 0, `${e.id}: ${p.titulo}`).toBe(true);
+      }
+    }
+  });
+
+  it('los parciales solo usan ejercicios de escribir o de encontrar el error', () => {
+    for (const m of disponibles)
+      for (const e of m.parcial)
+        expect(['escribir', 'corregir'], e.id).toContain(e.tipo ?? 'escribir');
   });
 
   it('los ids de ejercicios son únicos', () => {
@@ -77,10 +114,10 @@ describe('contenido del curso', () => {
     for (const m of disponibles)
       for (const s of m.teoria)
         if (s.ejemplo)
-          expect(
-            correrSobreBaseLimpia(SQL, curso.bases[s.ejemplo.base], s.ejemplo.sql).ok,
-            s.titulo,
-          ).toBe(true);
+          for (const sql of [s.ejemplo.sql, ...(s.ejemplo.pasos ?? []).map((p) => p.sql)])
+            expect(correrSobreBaseLimpia(SQL, curso.bases[s.ejemplo.base], sql).ok, s.titulo).toBe(
+              true,
+            );
   });
 
   it('las bases de práctica usan solo correos de un dominio reservado (example.com)', () => {

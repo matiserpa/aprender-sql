@@ -15,13 +15,6 @@ const proximo = (numero: number, titulo: string, resumen: string): Modulo => ({
 });
 
 export const proximos: Modulo[] = [
-  proximo(
-    2,
-    'Filtrar',
-    'Quedarte solo con las filas que te interesan: WHERE, AND, OR, IN, LIKE y NULL.',
-  ),
-  proximo(3, 'Ordenar y limitar', 'Ordenar resultados, traer los primeros y quitar repetidos.'),
-  proximo(4, 'Resumir', 'Contar, sumar y promediar con COUNT, SUM, AVG y GROUP BY.'),
   proximo(5, 'Combinar tablas', 'Unir tablas relacionadas con JOIN y entender las claves.'),
   proximo(
     6,

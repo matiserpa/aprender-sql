@@ -15,6 +15,7 @@ import { formatoNota, t } from '../i18n';
 import { Texto } from '../componentes/Texto';
 import { TablaResultado } from '../componentes/TablaResultado';
 import { Icono } from '../componentes/Iconos';
+import { PasoAPaso } from '../componentes/PasoAPaso';
 import { NoEncontrado } from './NoEncontrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
@@ -51,6 +52,11 @@ function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
         {ejemplo.sql}
       </pre>
       {resultado && <TablaResultado resultado={resultado} titulo={t('res.titulo')} />}
+      {ejemplo.pasos && (
+        <div className="ejemplo-pasos">
+          <PasoAPaso base={curso.bases[ejemplo.base]} pasos={ejemplo.pasos} />
+        </div>
+      )}
     </div>
   );
 }

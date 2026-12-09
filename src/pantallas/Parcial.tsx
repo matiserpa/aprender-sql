@@ -52,7 +52,7 @@ function ParcialEnCurso({
   const modulo = curso.modulos.find((m) => m.id === moduloId)!;
   const preguntas = modulo.parcial;
   const [i, setI] = useState(0);
-  const [codigo, setCodigo] = useState('');
+  const [codigo, setCodigo] = useState(preguntas[0]?.inicial ?? '');
   const [evaluacion, setEvaluacion] = useState<Evaluacion | null>(null);
   const [respuestas, setRespuestas] = useState<boolean[]>([]);
   const [final, setFinal] = useState<{ nota: number; aprobado: boolean } | null>(null);
@@ -78,7 +78,7 @@ function ParcialEnCurso({
   const seguir = () => {
     if (!esUltima) {
       setI(i + 1);
-      setCodigo('');
+      setCodigo(preguntas[i + 1]?.inicial ?? '');
       setEvaluacion(null);
       return;
     }
