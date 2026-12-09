@@ -11,14 +11,22 @@ import { TablaResultado } from './TablaResultado';
 
 /** Consultas para probar desde la portada, todas sobre la base de la tienda. */
 const CONSULTAS = [
-  { id: 'primeros', sql: '-- trae el nombre y el precio de 4 productos\nSELECT nombre, precio\nFROM productos\nLIMIT 4;' },
-  { id: 'caros', sql: '-- los 3 productos más caros\nSELECT nombre, precio\nFROM productos\nORDER BY precio DESC\nLIMIT 3;' },
-  { id: 'categorias', sql: '-- cuántos productos hay por categoría\nSELECT categoria, COUNT(*) AS productos\nFROM productos\nGROUP BY categoria;' },
+  {
+    id: 'primeros',
+    sql: '-- trae el nombre y el precio de 4 productos\nSELECT nombre, precio\nFROM productos\nLIMIT 4;',
+  },
+  {
+    id: 'caros',
+    sql: '-- los 3 productos más caros\nSELECT nombre, precio\nFROM productos\nORDER BY precio DESC\nLIMIT 3;',
+  },
+  {
+    id: 'categorias',
+    sql: '-- cuántos productos hay por categoría\nSELECT categoria, COUNT(*) AS productos\nFROM productos\nGROUP BY categoria;',
+  },
 ] as const;
 
 const conMovimiento = () =>
-  typeof window !== 'undefined' &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Portada viva: la consulta se escribe sola, se ejecuta y las filas aparecen una a una.
@@ -75,9 +83,7 @@ export function PortadaViva() {
 
   const error = useMemo(
     () =>
-      salida && !salida.ok && SQL
-        ? traducirError(salida.error, nombresDeBase(SQL, base))
-        : null,
+      salida && !salida.ok && SQL ? traducirError(salida.error, nombresDeBase(SQL, base)) : null,
     [salida, SQL, base],
   );
 
@@ -107,7 +113,13 @@ export function PortadaViva() {
       <div className="codigo-capas">
         <pre className="codigo-vista" aria-hidden="true">
           {resaltar(codigo).map((p, i) =>
-            p.tipo === 't' ? p.texto : <span key={i} className={p.tipo}>{p.texto}</span>,
+            p.tipo === 't' ? (
+              p.texto
+            ) : (
+              <span key={i} className={p.tipo}>
+                {p.texto}
+              </span>
+            ),
           )}
           {escribiendo && <span className="cursor-escribe" />}
           {'\n'}

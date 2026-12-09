@@ -54,6 +54,12 @@ export function Legal() {
           son una guía para orientarte.
         </p>
         <p>
+          <strong>Insignias y tarjeta.</strong> Las insignias de Progreso y la tarjeta "Completé
+          Sequelo" son marcas de tu práctica, no títulos ni certificaciones. Nadie verifica quién
+          hizo los ejercicios. La tarjeta se dibuja en tu navegador: el nombre que escribas solo
+          aparece en la imagen, no se guarda ni se envía.
+        </p>
+        <p>
           <strong>Sin promesas de resultados.</strong> Sequelo te ayuda a practicar, pero no
           garantiza un nivel, una certificación ni un empleo.
         </p>

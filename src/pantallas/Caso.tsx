@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { EjercicioVista } from '../componentes/EjercicioVista';
 import { Icono } from '../componentes/Iconos';
 import { Texto } from '../componentes/Texto';
+import { DiagramaBase } from '../componentes/DiagramaBase';
 import { NoEncontrado } from './NoEncontrado';
 
 /** Caso práctico: una historia en pasos. Cada consulta correcta revela una pista. */
@@ -125,6 +126,7 @@ export function Caso({ id }: { id: string }) {
                 <Texto>{p}</Texto>
               </p>
             ))}
+          {indice === 0 && <DiagramaBase base={curso.bases[caso.base]} />}
           <p className="relato">
             <Texto>{paso.relato}</Texto>
           </p>

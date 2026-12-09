@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Modulo as TModulo, Seccion } from '../contenido/tipos';
+import type { IdBase, Modulo as TModulo, Seccion } from '../contenido/tipos';
 import { useEstado, useMotor } from '../estado';
 import {
   NOTA_APROBACION,
@@ -17,6 +17,7 @@ import { TablaResultado } from '../componentes/TablaResultado';
 import { Icono } from '../componentes/Iconos';
 import { PasoAPaso } from '../componentes/PasoAPaso';
 import { AnimacionJoin } from '../componentes/AnimacionJoin';
+import { DiagramaBase } from '../componentes/DiagramaBase';
 import { NoEncontrado } from './NoEncontrado';
 import { ModuloCerrado } from '../componentes/ModuloCerrado';
 
@@ -64,6 +65,13 @@ function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
   );
 }
 
+/** La base que más usan los ejercicios del módulo. */
+function baseDelModulo(m: TModulo) {
+  const cuenta = new Map<string, number>();
+  for (const e of m.ejercicios) cuenta.set(e.base, (cuenta.get(e.base) ?? 0) + 1);
+  return [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] as IdBase;
+}
+
 export function Modulo({ id }: { id: string }) {
   const { curso, progreso } = useEstado();
   const indice = curso.modulos.findIndex((m) => m.id === id);
@@ -98,6 +106,8 @@ export function Modulo({ id }: { id: string }) {
           </ul>
         </div>
       </section>
+
+      <DiagramaBase base={curso.bases[baseDelModulo(modulo)]} />
 
       <section className="panel" aria-labelledby="teo">
         <header className="panel-cab">

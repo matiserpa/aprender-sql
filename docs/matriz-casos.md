@@ -71,3 +71,7 @@ Qué se prueba en Sequelo, con qué tipo de caso y dónde está automatizado. Si
 - Que el texto de cada módulo se entienda para alguien que nunca vio SQL.
 - Que la medición llegue a GA4 y Clarity en el sitio publicado (en las pruebas no se cargan los scripts).
 - El aspecto en un celular real con el teclado abierto.
+| CP-36 | Portada viva | Abrir la bienvenida | La consulta se escribe sola, se ejecuta y muestra 4 filas; se puede editar y ejecutar con Ctrl + Enter | e2e/impacto.spec.ts |
+| CP-37 | Mapa del curso | Abrir Aprender con m1–m5 aprobados | Camino con "Estás aquí" en m6, caso después de m5 y meta en m10 | e2e/impacto.spec.ts |
+| CP-38 | Diagrama de tablas | Abrir el módulo 5 | 4 tablas de tienda.db y 3 líneas de claves foráneas | e2e/impacto.spec.ts |
+| CP-39 | Insignias y tarjeta | Progreso con 1 módulo y con todos | Insignias según avance; la tarjeta solo se abre al terminar y aclara que no es un título | e2e/impacto.spec.ts |

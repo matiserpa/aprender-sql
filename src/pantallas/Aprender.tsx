@@ -48,7 +48,8 @@ export function Aprender() {
   const completos = disponibles.filter((m) => moduloCompleto(progreso, m)).length;
   // "Estás aquí": el primer módulo abierto que todavía no está completo.
   const actual = curso.modulos.findIndex(
-    (m, i) => m.disponible && moduloAbierto(progreso, curso.modulos, i) && !moduloCompleto(progreso, m),
+    (m, i) =>
+      m.disponible && moduloAbierto(progreso, curso.modulos, i) && !moduloCompleto(progreso, m),
   );
   const ultimo = curso.modulos.length - 1;
 
@@ -99,7 +100,10 @@ export function Aprender() {
             : completo
               ? t('aprender.completo')
               : abierto
-                ? t('aprender.avance', { hechos: resueltosDe(progreso, m), total: m.ejercicios.length })
+                ? t('aprender.avance', {
+                    hechos: resueltosDe(progreso, m),
+                    total: m.ejercicios.length,
+                  })
                 : t('aprender.bloqueado', { n: m.numero - 1 });
           const esMeta = i === ultimo;
           const items = [
@@ -125,7 +129,9 @@ export function Aprender() {
           // Los casos prácticos aparecen en el camino justo después del módulo que piden.
           for (const c of curso.casos.filter((c) => c.requiere === m.id)) {
             const cAbierto = progreso.parciales[m.id]?.aprobado === true;
-            const hechos = c.pasos.filter((p) => ejercicioResuelto(progreso, p.ejercicio.id)).length;
+            const hechos = c.pasos.filter((p) =>
+              ejercicioResuelto(progreso, p.ejercicio.id),
+            ).length;
             const listo = hechos === c.pasos.length;
             items.push(
               <Estacion

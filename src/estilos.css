@@ -1890,11 +1890,21 @@ a.archivo-fila:hover {
   .filas-entran tbody tr {
     animation: fila-entra 0.35s ease-out both;
   }
-  .filas-entran tbody tr:nth-child(2) { animation-delay: 0.08s; }
-  .filas-entran tbody tr:nth-child(3) { animation-delay: 0.16s; }
-  .filas-entran tbody tr:nth-child(4) { animation-delay: 0.24s; }
-  .filas-entran tbody tr:nth-child(5) { animation-delay: 0.32s; }
-  .filas-entran tbody tr:nth-child(n + 6) { animation-delay: 0.4s; }
+  .filas-entran tbody tr:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .filas-entran tbody tr:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .filas-entran tbody tr:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .filas-entran tbody tr:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .filas-entran tbody tr:nth-child(n + 6) {
+    animation-delay: 0.4s;
+  }
 }
 @keyframes parpadeo {
   50% {
@@ -2087,4 +2097,198 @@ a.archivo-fila:hover {
     width: 2px;
     border: 0;
   }
+}
+
+/* ===== Diagrama de la base: firma visual ===== */
+.diagrama {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.diagrama-titulo {
+  display: grid;
+  gap: 4px;
+}
+.diagrama-lienzo {
+  position: relative;
+  padding: 24px 28px 24px 36px;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-lg);
+  background-color: var(--fondo-editor);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--texto-2) 22%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  overflow-x: auto;
+}
+.diagrama-lineas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.diagrama-lineas .linea {
+  fill: none;
+  stroke: color-mix(in srgb, var(--marca) 55%, transparent);
+  stroke-width: 1.5;
+  transition: stroke 0.2s;
+}
+.diagrama-lineas .linea.activa {
+  stroke: var(--marca);
+  stroke-width: 2.5;
+}
+.diagrama-tablas {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 32px 56px;
+  align-items: start;
+}
+.diagrama-tabla {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-md);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.diagrama-tabla.resaltada {
+  border-color: var(--marca);
+}
+.diagrama-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 3px solid var(--marca);
+  border-bottom: 1px solid var(--borde);
+}
+.diagrama-cab .ayuda {
+  font-size: 12px;
+}
+.diagrama-columnas {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.diagrama-columnas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 12px;
+  font-size: 13px;
+}
+.diagrama-columnas .tipo {
+  color: var(--texto-2);
+  font: 400 12px var(--mono);
+}
+.diagrama-columnas .pk {
+  color: var(--aviso);
+  font-weight: 700;
+}
+.diagrama-columnas .fk {
+  color: var(--marca);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diagrama-lineas .linea {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: linea-dibuja 1.2s ease-out 0.2s forwards;
+  }
+}
+@keyframes linea-dibuja {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 600px) {
+  .diagrama-lienzo {
+    padding: 16px 16px 16px 32px;
+  }
+  .diagrama-tablas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* ===== Insignias y tarjeta "Completé Sequelo" ===== */
+.pila-4 {
+  display: grid;
+  gap: 4px;
+}
+.logros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1000px) {
+  .logros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .logros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.logro {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px dashed var(--borde);
+  border-radius: var(--r-lg);
+  color: var(--texto-2);
+}
+.logro-ico {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--borde);
+}
+.logro-ico .ico {
+  width: 20px;
+  height: 20px;
+}
+.logro.logrado {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--marca) 50%, var(--borde));
+  background: var(--panel);
+  color: var(--texto);
+}
+.logro.logrado .logro-ico {
+  background: var(--marca);
+  border-color: var(--marca);
+  color: var(--fondo-editor);
+}
+.tarjeta-lienzo {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borde);
+}
+.tarjeta-cerrada {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--texto-2);
+}
+.tarjeta-cerrada .ico {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
