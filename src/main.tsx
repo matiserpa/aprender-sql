@@ -24,12 +24,7 @@ function Arranque() {
         {t('app.errorMotor')}
       </p>
     );
-  if (!SQL)
-    return (
-      <p className="cargando" role="status">
-        {t('app.cargando')}
-      </p>
-    );
+  // La app se dibuja enseguida; las pantallas que corren consultas esperan al motor.
   return (
     <ProveedorEstado SQL={SQL}>
       <App />

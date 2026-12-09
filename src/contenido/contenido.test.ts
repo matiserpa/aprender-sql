@@ -18,6 +18,19 @@ const disponibles = curso.modulos.filter((m) => m.disponible);
 const todos = disponibles.flatMap((m) => [...m.ejercicios, ...m.parcial]);
 
 describe('contenido del curso', () => {
+  it('cada ejecución parte de una base limpia: un DELETE no afecta a la siguiente', () => {
+    const tienda = curso.bases.tienda;
+    const borrado = correrSobreBaseLimpia(
+      SQL,
+      tienda,
+      'DELETE FROM productos;',
+      'SELECT COUNT(*) FROM productos;',
+    );
+    expect(borrado.ok && borrado.resultado?.filas[0]?.[0]).toBe(0);
+    const despues = correrSobreBaseLimpia(SQL, tienda, 'SELECT COUNT(*) FROM productos;');
+    expect(despues.ok && despues.resultado?.filas[0]?.[0]).toBe(12);
+  });
+
   it.each(todos.map((e) => [e.id, e] as const))(
     'la solución de %s aprueba y devuelve filas',
     (_id, e) => {

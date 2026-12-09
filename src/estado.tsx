@@ -24,7 +24,8 @@ import { activarMedicion, borrarCookiesMedicion, medicionActiva } from './lib/me
 
 interface Estado {
   curso: Curso;
-  SQL: SqlJsStatic;
+  /** Motor SQL. Es null mientras se descarga: la app se dibuja antes, sin esperarlo. */
+  SQL: SqlJsStatic | null;
   progreso: Progreso;
   /** Registra el resultado de un ejercicio de práctica. */
   registrarEjercicio: (
@@ -60,7 +61,20 @@ export function buscarEjercicio(
   return null;
 }
 
-export function ProveedorEstado({ SQL, children }: { SQL: SqlJsStatic; children: ReactNode }) {
+/** Para pantallas que solo se muestran con el motor listo (ver ConMotor en App). */
+export function useMotor(): SqlJsStatic {
+  const { SQL } = useEstado();
+  if (!SQL) throw new Error('useMotor antes de que cargue el motor');
+  return SQL;
+}
+
+export function ProveedorEstado({
+  SQL,
+  children,
+}: {
+  SQL: SqlJsStatic | null;
+  children: ReactNode;
+}) {
   const [progreso, setProgreso] = useState<Progreso>(() => cargar(window.localStorage));
 
   useEffect(() => {

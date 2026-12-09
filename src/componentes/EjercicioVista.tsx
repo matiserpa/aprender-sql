@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Ejercicio } from '../contenido/tipos';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { t } from '../i18n';
 import { EditorSQL } from './EditorSQL';
@@ -84,7 +84,8 @@ export function EjercicioVista({
   pie,
   textoCorrecto,
 }: Props) {
-  const { SQL, curso } = useEstado();
+  const { curso } = useEstado();
+  const SQL = useMotor();
   const base = curso.bases[ejercicio.base];
   const tablas = useEsquema(SQL, base);
   const esquema = useMemo(

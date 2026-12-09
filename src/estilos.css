@@ -1501,3 +1501,6 @@ a.archivo-fila:hover {
     max-width: 440px;
   }
 }
+.editor-cargando {
+  min-height: 168px;
+}

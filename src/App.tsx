@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useEstado } from './estado';
 import { hoy } from './lib/fecha';
 import { pendientes } from './lib/repaso';
@@ -42,6 +42,18 @@ function seccionDe(primera: string | undefined): string {
   return primera;
 }
 
+/** Las pantallas que corren consultas esperan al motor. El resto se muestra al instante. */
+function ConMotor({ children }: { children: ReactNode }) {
+  const { SQL } = useEstado();
+  if (!SQL)
+    return (
+      <p className="cargando" role="status">
+        {t('app.cargando')}
+      </p>
+    );
+  return <>{children}</>;
+}
+
 function Pantalla({ partes }: { partes: string[] }) {
   const [a, b, c] = partes;
   switch (a) {
@@ -50,15 +62,35 @@ function Pantalla({ partes }: { partes: string[] }) {
     case 'aprender':
       return <Aprender />;
     case 'modulo':
-      return <Modulo id={b ?? ''} />;
+      return (
+        <ConMotor>
+          <Modulo id={b ?? ''} />
+        </ConMotor>
+      );
     case 'ejercicio':
-      return <Ejercicio moduloId={b ?? ''} numero={Number(c)} />;
+      return (
+        <ConMotor>
+          <Ejercicio moduloId={b ?? ''} numero={Number(c)} />
+        </ConMotor>
+      );
     case 'parcial':
-      return <Parcial moduloId={b ?? ''} />;
+      return (
+        <ConMotor>
+          <Parcial moduloId={b ?? ''} />
+        </ConMotor>
+      );
     case 'repaso':
-      return <Repaso />;
+      return (
+        <ConMotor>
+          <Repaso />
+        </ConMotor>
+      );
     case 'libre':
-      return <Libre />;
+      return (
+        <ConMotor>
+          <Libre />
+        </ConMotor>
+      );
     case 'progreso':
       return <Progreso />;
     case 'glosario':
@@ -219,6 +251,7 @@ export function App() {
   const principal = useRef<HTMLElement>(null);
   const clave = partes.join('/');
   const version = useMemo(() => {
+    if (!SQL) return '';
     const db = new SQL.Database();
     const v = db.exec('SELECT sqlite_version()')[0]?.values[0]?.[0];
     db.close();
@@ -299,7 +332,7 @@ export function App() {
       <div className="estado" aria-hidden="true">
         <span>
           <span className="punto" />
-          {t('estado.motor', { version })}
+          {version ? t('estado.motor', { version }) : t('app.cargando')}
         </span>
         <span className="der">
           <span>{t('estado.racha', { n: racha })}</span>

@@ -17,7 +17,7 @@ const CONSULTA_PORTADA = 'SELECT nombre, precio\nFROM productos\nLIMIT 4;';
 function VentanaEjemplo() {
   const { SQL, curso } = useEstado();
   const r = useMemo(
-    () => correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA),
+    () => (SQL ? correrSobreBaseLimpia(SQL, curso.bases.tienda, CONSULTA_PORTADA) : null),
     [SQL, curso],
   );
   return (
@@ -39,7 +39,7 @@ function VentanaEjemplo() {
         <span className="k">FROM</span> productos{'\n'}
         <span className="k">LIMIT</span> <span className="n">4</span>;
       </pre>
-      {r.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
+      {r?.ok && r.resultado && <TablaResultado resultado={r.resultado} titulo={t('res.titulo')} />}
     </figure>
   );
 }

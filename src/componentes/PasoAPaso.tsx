@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Base, Paso } from '../contenido/tipos';
-import { useEstado } from '../estado';
+import { useMotor } from '../estado';
 import { correrSobreBaseLimpia } from '../lib/motor';
 import { t } from '../i18n';
 import { Icono } from './Iconos';
@@ -12,7 +12,7 @@ import { TablaResultado } from './TablaResultado';
  * se asoció con más aciertos y menos abandono.
  */
 export function PasoAPaso({ base, pasos }: { base: Base; pasos: Paso[] }) {
-  const { SQL } = useEstado();
+  const SQL = useMotor();
   const [abierto, setAbierto] = useState(false);
   const [i, setI] = useState(0);
   const paso = pasos[i]!;

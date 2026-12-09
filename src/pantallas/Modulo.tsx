@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Modulo as TModulo, Seccion } from '../contenido/tipos';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import {
   NOTA_APROBACION,
   ejercicioAbierto,
@@ -19,7 +19,8 @@ import { PasoAPaso } from '../componentes/PasoAPaso';
 import { NoEncontrado } from './NoEncontrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
-  const { SQL, curso } = useEstado();
+  const { curso } = useEstado();
+  const SQL = useMotor();
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const ver = () => {
     const r = correrSobreBaseLimpia(SQL, curso.bases[ejemplo.base], ejemplo.sql);

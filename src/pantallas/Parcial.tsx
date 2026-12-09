@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useEstado } from '../estado';
+import { useEstado, useMotor } from '../estado';
 import { NOTA_APROBACION, notaParcial, parcialAbierto } from '../lib/avance';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
 import { enlace } from '../ruta';
@@ -48,7 +48,8 @@ function ParcialEnCurso({
   moduloId: string;
   alReintentar: () => void;
 }) {
-  const { curso, SQL, registrarParcial } = useEstado();
+  const { curso, registrarParcial } = useEstado();
+  const SQL = useMotor();
   const modulo = curso.modulos.find((m) => m.id === moduloId)!;
   const preguntas = modulo.parcial;
   const [i, setI] = useState(0);
