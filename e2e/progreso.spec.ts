@@ -85,6 +85,12 @@ test.describe('Progreso', () => {
 });
 
 test.describe('Tema', () => {
+  test('arranca en oscuro aunque el sistema esté en claro', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
   test('el modo oscuro se aplica y se recuerda', async ({ page }) => {
     await sembrarProgreso(page);
     await page.goto('/');

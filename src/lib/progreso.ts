@@ -38,7 +38,7 @@ export function progresoNuevo(): Progreso {
     parciales: {},
     repaso: {},
     racha: { actual: 0, mejor: 0, ultimoDia: null },
-    tema: 'auto',
+    tema: 'oscuro',
     bienvenidaVista: false,
   };
 }

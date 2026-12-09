@@ -183,9 +183,9 @@ function Explorador({ partes }: { partes: string[] }) {
 function SelectorTema({ lugar }: { lugar: string }) {
   const { progreso, cambiarTema } = useEstado();
   const opciones: { valor: Tema; clave: Clave }[] = [
-    { valor: 'auto', clave: 'tema.auto' },
-    { valor: 'claro', clave: 'tema.claro' },
     { valor: 'oscuro', clave: 'tema.oscuro' },
+    { valor: 'claro', clave: 'tema.claro' },
+    { valor: 'auto', clave: 'tema.auto' },
   ];
   return (
     <fieldset className="tema">
