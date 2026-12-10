@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { basicSetup } from 'codemirror';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { EditorState, Prec } from '@codemirror/state';
+import { acceptCompletion } from '@codemirror/autocomplete';
 import { sql, SQLite } from '@codemirror/lang-sql';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
@@ -86,7 +87,12 @@ export function EditorSQL({
         doc: valor,
         extensions: [
           Prec.highest(
-            keymap.of([{ key: 'Mod-Enter', run: () => (llamadas.current.alEjecutar(), true) }]),
+            keymap.of([
+              { key: 'Mod-Enter', run: () => (llamadas.current.alEjecutar(), true) },
+              // Tab completa la sugerencia abierta. Sin sugerencia, Tab sigue moviendo el foco
+              // (así el teclado nunca queda atrapado dentro del editor).
+              { key: 'Tab', run: acceptCompletion },
+            ]),
           ),
           basicSetup,
           sql({

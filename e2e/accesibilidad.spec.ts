@@ -80,3 +80,25 @@ test('se puede resolver un ejercicio solo con el teclado', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/ejercicio\/m1\/2$/);
 });
+
+test('Tab completa la sugerencia abierta y, sin sugerencia, sale del editor', async ({ page }) => {
+  const ej = new PaginaEjercicio(page);
+  await ej.abrir('m1', 1);
+  await ej.editor.click();
+  await page.keyboard.type('sele');
+  await expect(page.locator('.cm-tooltip-autocomplete')).toBeVisible();
+  // CodeMirror ignora la aceptación en los primeros 75 ms (interactionDelay).
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Tab');
+  await expect(ej.editor).toContainText('SELECT');
+  await expect(ej.editor).toBeFocused();
+  await page.keyboard.type(' * FROM produ');
+  await expect(page.locator('.cm-tooltip-autocomplete')).toBeVisible();
+  // CodeMirror ignora la aceptación en los primeros 75 ms (interactionDelay).
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Tab');
+  await expect(ej.editor).toContainText('SELECT * FROM productos');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  await expect(ej.editor).not.toBeFocused();
+});
