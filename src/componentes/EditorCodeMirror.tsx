@@ -16,6 +16,8 @@ export interface Props {
   etiqueta: string;
   textoVacio?: string;
   id?: string;
+  /** Pone el cursor en el editor al abrir (solo con mouse y pantalla ancha: en el celular abriría el teclado). */
+  enfocar?: boolean;
 }
 
 /** Colores con variables CSS: el resaltado se adapta solo al modo claro y oscuro. */
@@ -70,6 +72,7 @@ export function EditorSQL({
   etiqueta,
   textoVacio,
   id,
+  enfocar,
 }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const vista = useRef<EditorView | null>(null);
@@ -121,6 +124,14 @@ export function EditorSQL({
       }),
     });
     vista.current = v;
+    if (
+      enfocar &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: fine) and (min-width: 900px)').matches
+    ) {
+      v.focus();
+      v.dispatch({ selection: { anchor: v.state.doc.length } });
+    }
     return () => {
       v.destroy();
       vista.current = null;

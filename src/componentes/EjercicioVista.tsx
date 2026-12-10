@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Ejercicio } from '../contenido/tipos';
 import { useEstado, useMotor } from '../estado';
 import { evaluar, type Evaluacion } from '../lib/evaluar';
@@ -12,6 +12,8 @@ import { PasoAPaso } from './PasoAPaso';
 import { TablaResultado } from './TablaResultado';
 import { correrSobreBaseLimpia } from '../lib/motor';
 import { mezclar } from '../lib/mezclar';
+import { guardarBorrador, leerBorrador } from '../lib/borradores';
+import { Atajos } from './Atajos';
 
 interface Props {
   ejercicio: Ejercicio;
@@ -24,6 +26,12 @@ interface Props {
   ) => void;
   pie?: ReactNode;
   textoCorrecto?: (vioSolucion: boolean) => string | undefined;
+}
+
+/** Cambia una palabra suelta (tabla, columna o palabra clave) por la sugerida. */
+export function reemplazarPalabra(codigo: string, de: string, a: string): string {
+  const seguro = de.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return codigo.replace(new RegExp(`(?<![\\w])${seguro}(?![\\w])`, 'gi'), a);
 }
 
 /** Atajo de teclado según el sistema: Cmd en Mac, Ctrl en el resto. */
@@ -93,7 +101,16 @@ export function EjercicioVista({
     [tablas],
   );
   const tipo = ejercicio.tipo ?? 'escribir';
-  const [codigo, setCodigo] = useState(ejercicio.inicial ?? '');
+  // Lo que escribiste queda guardado: si sales o recargas, sigue ahí.
+  const [codigo, setCodigoBase] = useState(
+    () => leerBorrador(ejercicio.id)?.codigo ?? ejercicio.inicial ?? '',
+  );
+  const setCodigo = (v: string) => {
+    setCodigoBase(v);
+    guardarBorrador(ejercicio.id, v);
+  };
+  // Tras acertar, Ctrl + Enter sobre la misma consulta lleva al paso siguiente.
+  const ultimoAcierto = useRef<string | null>(null);
   const [evaluacion, setEvaluacion] = useState<Evaluacion | null>(null);
   const bloquesMezclados = useMemo(
     () => mezclar(ejercicio.bloques ?? [], ejercicio.id),
@@ -119,10 +136,16 @@ export function EjercicioVista({
 
   const ejecutarConsulta = () => {
     if (tipo === 'predecir') return comprobarPrediccion();
-    const ev = evaluar(SQL, base, ejercicio, tipo === 'ordenar' ? consultaArmada : codigo);
+    const consulta = tipo === 'ordenar' ? consultaArmada : codigo;
+    if (resuelto && ultimoAcierto.current === consulta) {
+      const siguiente = document.querySelector<HTMLElement>('[data-testid="siguiente"]');
+      if (siguiente) return siguiente.click();
+    }
+    const ev = evaluar(SQL, base, ejercicio, consulta);
     setEvaluacion(ev);
     if (ev.tipo === 'corregido') {
       const ok = ev.veredicto.correcto;
+      if (ok) ultimoAcierto.current = consulta;
       if (!ok) setHuboFallo(true);
       if (ok) setResuelto(true);
       alCorregir(ok, { pistas, vioSolucion: pistas >= 3, huboFallo: huboFallo || !ok });
@@ -241,6 +264,7 @@ export function EjercicioVista({
               esquema={esquema}
               etiqueta={t('ej.editor')}
               textoVacio={t('ej.placeholder')}
+              enfocar
             />
           )}
           {tipo === 'corregir' &&
@@ -257,6 +281,7 @@ export function EjercicioVista({
                 </button>
               </div>
             )}
+          {(tipo === 'escribir' || tipo === 'corregir') && <Atajos />}
         </section>
 
         <Salida evaluacion={evaluacion}>
@@ -291,6 +316,7 @@ export function EjercicioVista({
               {evaluacion && (
                 <Respuesta
                   evaluacion={evaluacion}
+                  alUsarSugerencia={(de, a) => setCodigo(reemplazarPalabra(codigo, de, a))}
                   {...(textoCorrecto ? { textoCorrecto: textoCorrecto(pistas >= 3) } : {})}
                 />
               )}
@@ -301,6 +327,11 @@ export function EjercicioVista({
         {resuelto && ejercicio.pasos && <PasoAPaso base={base} pasos={ejercicio.pasos} />}
 
         {resuelto && pie}
+        {resuelto && (tipo === 'escribir' || tipo === 'corregir') && (
+          <p className="ayuda atajo-seguir" data-testid="atajo-seguir">
+            {t('ej.atajoSeguir', { tecla: teclaMod() })}
+          </p>
+        )}
 
         <section className="panel" aria-labelledby="pistas-tit">
           <header className="panel-cab">

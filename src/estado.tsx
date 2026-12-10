@@ -1,3 +1,4 @@
+import { borrarBorradores } from './lib/borradores';
 import {
   createContext,
   useCallback,
@@ -179,13 +180,15 @@ export function ProveedorEstado({
         setProgreso((p) => ({ ...p, medir: v }));
       },
       reemplazarProgreso: (nuevo) => setProgreso(nuevo),
-      borrarProgreso: () =>
+      borrarProgreso: () => {
+        borrarBorradores();
         setProgreso((p) => ({
           ...progresoNuevo(),
           tema: p.tema,
           bienvenidaVista: true,
           medir: p.medir,
-        })),
+        }));
+      },
     }),
     [SQL, progreso, registrarEjercicio, registrarParcial, registrarRepaso],
   );

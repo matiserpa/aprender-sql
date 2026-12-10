@@ -2292,3 +2292,49 @@ a.archivo-fila:hover {
   width: 22px;
   height: 22px;
 }
+
+/* ===== Comodidades de teclado ===== */
+.atajos {
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--borde);
+}
+.atajos > summary {
+  list-style: none;
+  display: inline-flex;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.atajos > summary::-webkit-details-marker {
+  display: none;
+}
+.atajos-lista {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.atajos-lista > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.atajos-lista dd {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 15px;
+}
+.ejemplo-acciones {
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--borde);
+}
+.atajo-seguir {
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .atajos,
+  .atajo-seguir {
+    display: none;
+  }
+}

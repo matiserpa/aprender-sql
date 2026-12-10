@@ -15,6 +15,7 @@ import { enlace, useRuta } from './ruta';
 import { medirPagina } from './lib/medicion';
 import { t, type Clave } from './i18n';
 import { Icono, Logo } from './componentes/Iconos';
+import { teclaMod } from './componentes/EjercicioVista';
 import { Inicio } from './pantallas/Inicio';
 import { Aprender } from './pantallas/Aprender';
 import { Modulo } from './pantallas/Modulo';
@@ -35,6 +36,32 @@ const SECCIONES: { ruta: string; clave: Clave; corta?: Clave; icono: string }[] 
   { ruta: 'libre', clave: 'nav.libre', corta: 'nav.libreCorto', icono: 'libre' },
   { ruta: 'progreso', clave: 'nav.progreso', icono: 'progreso' },
 ];
+
+const TITULO_BASE = 'Sequelo · Aprende SQL desde cero, gratis';
+
+/** Título de la pestaña según la pantalla: ayuda a ubicarse con varias pestañas abiertas. */
+function tituloDe(partes: string[], curso: ReturnType<typeof useEstado>['curso']): string {
+  const [a, b, c] = partes;
+  const modulo = curso.modulos.find((m) => m.id === b);
+  const fijo: Record<string, Clave> = {
+    aprender: 'aprender.titulo',
+    repaso: 'nav.repaso',
+    libre: 'nav.libre',
+    progreso: 'nav.progreso',
+    glosario: 'nav.glosario',
+    legal: 'nav.legal',
+  };
+  let txt: string | null = null;
+  if (a && fijo[a]) txt = t(fijo[a]);
+  else if (a === 'modulo' && modulo)
+    txt = `${t('aprender.modulo', { n: modulo.numero })}: ${modulo.titulo}`;
+  else if (a === 'ejercicio' && modulo) {
+    const ej = modulo.ejercicios[Number(c) - 1];
+    txt = ej ? `${ej.titulo} · ${t('aprender.modulo', { n: modulo.numero })}` : null;
+  } else if (a === 'parcial' && modulo) txt = t('parcial.titulo', { n: modulo.numero });
+  else if (a === 'caso') txt = curso.casos.find((x) => x.id === b)?.titulo ?? t('caso.etiqueta');
+  return txt ? `${txt} · Sequelo` : TITULO_BASE;
+}
 
 function seccionDe(primera: string | undefined): string {
   if (!primera) return '';
@@ -249,7 +276,7 @@ function SelectorTema({ lugar }: { lugar: string }) {
 
 export function App() {
   const partes = useRuta();
-  const { progreso, SQL } = useEstado();
+  const { progreso, SQL, curso } = useEstado();
   const actual = seccionDe(partes[0]);
   const dia = hoy();
   const repasos = pendientes(progreso.repaso, dia).length;
@@ -266,9 +293,16 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    principal.current?.focus({ preventScroll: true });
+    // Si la pantalla ya puso el foco en algo propio (por ejemplo, el editor), se respeta.
+    if (!principal.current?.contains(document.activeElement)) {
+      principal.current?.focus({ preventScroll: true });
+    }
     medirPagina(clave);
   }, [clave]);
+
+  useEffect(() => {
+    document.title = tituloDe(clave.split('/').filter(Boolean), curso);
+  }, [clave, curso]);
 
   const enlaces = (corto: boolean) =>
     SECCIONES.map((s) => (
@@ -343,7 +377,7 @@ export function App() {
           <span>{t('estado.racha', { n: racha })}</span>
           <span>{t('estado.repasos', { n: repasos })}</span>
           <span>
-            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {t('estado.ejecutar')}
+            <kbd>{teclaMod()}</kbd> + <kbd>Enter</kbd> {t('estado.ejecutar')}
           </span>
         </span>
       </div>
