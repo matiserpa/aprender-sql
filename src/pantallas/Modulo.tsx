@@ -19,6 +19,7 @@ import { PasoAPaso } from '../componentes/PasoAPaso';
 import { AnimacionJoin } from '../componentes/AnimacionJoin';
 import { DiagramaBase } from '../componentes/DiagramaBase';
 import { NoEncontrado } from './NoEncontrado';
+import { guardarBorrador } from '../lib/borradores';
 import { ModuloCerrado } from '../componentes/ModuloCerrado';
 
 function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
@@ -56,6 +57,16 @@ function Ejemplo({ ejemplo }: { ejemplo: NonNullable<Seccion['ejemplo']> }) {
         {ejemplo.sql}
       </pre>
       {resultado && <TablaResultado resultado={resultado} titulo={t('res.titulo')} />}
+      <div className="ejemplo-acciones">
+        <a
+          className="boton boton-texto"
+          href={enlace('libre')}
+          data-testid="abrir-libre"
+          onClick={() => guardarBorrador('libre', ejemplo.sql, ejemplo.base)}
+        >
+          <Icono nombre="libre" /> {t('modulo.abrirLibre')}
+        </a>
+      </div>
       {ejemplo.pasos && (
         <div className="ejemplo-pasos">
           <PasoAPaso base={curso.bases[ejemplo.base]} pasos={ejemplo.pasos} />

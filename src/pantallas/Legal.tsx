@@ -96,9 +96,9 @@ export function Legal() {
         </p>
         <p>
           <strong>Tu avance queda en tu dispositivo.</strong> Los ejercicios resueltos, las notas,
-          la racha y tus preferencias se guardan en el almacenamiento local de este navegador. No se
-          envían a ningún servidor de Sequelo. Las consultas SQL se ejecutan en tu navegador con
-          SQLite.
+          la racha, tus preferencias y lo último que escribiste en cada editor se guardan en el
+          almacenamiento local de este navegador. No se envían a ningún servidor de Sequelo. Las
+          consultas SQL se ejecutan en tu navegador con SQLite.
         </p>
         <p>
           <strong>Alojamiento.</strong> El sitio se sirve desde Cloudflare, que, como cualquier

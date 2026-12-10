@@ -10,20 +10,30 @@ import { EditorSQL } from '../componentes/EditorSQL';
 import { PanelEsquema, pantallaAncha, useEsquema } from '../componentes/PanelEsquema';
 import { Respuesta } from '../componentes/Respuesta';
 import { TablaResultado } from '../componentes/TablaResultado';
-import { BotonEjecutar, Salida } from '../componentes/EjercicioVista';
+import { BotonEjecutar, Salida, reemplazarPalabra } from '../componentes/EjercicioVista';
 import { Icono } from '../componentes/Iconos';
+import { Atajos } from '../componentes/Atajos';
+import { guardarBorrador, leerBorrador } from '../lib/borradores';
 
 export function Libre() {
   const { curso } = useEstado();
   const SQL = useMotor();
-  const [idBase, setIdBase] = useState<IdBase>('tienda');
+  // La práctica libre recuerda tu última consulta y la base elegida.
+  const [guardado] = useState(() => leerBorrador('libre'));
+  const [idBase, setIdBase] = useState<IdBase>(() =>
+    guardado?.base && guardado.base in curso.bases ? (guardado.base as IdBase) : 'tienda',
+  );
   const base = curso.bases[idBase];
   const tablas = useEsquema(SQL, base);
   const esquema = useMemo(
     () => Object.fromEntries(tablas.map((tb) => [tb.nombre, tb.columnas.map((c) => c.nombre)])),
     [tablas],
   );
-  const [codigo, setCodigo] = useState('SELECT * FROM clientes;');
+  const [codigo, setCodigoBase] = useState(guardado?.codigo ?? 'SELECT * FROM clientes;');
+  const setCodigo = (v: string) => {
+    setCodigoBase(v);
+    guardarBorrador('libre', v, idBase);
+  };
   const [error, setError] = useState<Evaluacion | null>(null);
   const [salida, setSalida] = useState<ReturnType<typeof correrSobreBaseLimpia> | null>(null);
 
@@ -55,6 +65,7 @@ export function Libre() {
             value={idBase}
             onChange={(e) => {
               setIdBase(e.target.value as IdBase);
+              guardarBorrador('libre', codigo, e.target.value);
               setSalida(null);
               setError(null);
             }}
@@ -80,11 +91,16 @@ export function Libre() {
             alEjecutar={ejecutar}
             esquema={esquema}
             etiqueta={t('ej.editor')}
+            enfocar
           />
+          <Atajos />
         </section>
         <Salida evaluacion={null}>
           {error ? (
-            <Respuesta evaluacion={error} />
+            <Respuesta
+              evaluacion={error}
+              alUsarSugerencia={(de, a) => setCodigo(reemplazarPalabra(codigo, de, a))}
+            />
           ) : salida?.ok && salida.resultado ? (
             <>
               {(salida.tablas ?? 1) > 1 && (

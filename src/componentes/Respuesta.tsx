@@ -10,10 +10,13 @@ export function Respuesta({
   evaluacion,
   textoCorrecto,
   mostrarEsperado = true,
+  alUsarSugerencia,
 }: {
   evaluacion: Evaluacion;
   textoCorrecto?: string;
   mostrarEsperado?: boolean;
+  /** Si viene, la sugerencia ("¿Quisiste decir…?") se aplica al editor con un botón. */
+  alUsarSugerencia?: (de: string, a: string) => void;
 }) {
   const [solapa, setSolapa] = useState<'tuyo' | 'esperado'>('tuyo');
 
@@ -36,6 +39,23 @@ export function Respuesta({
               →
             </span>
             <span className="sugerencia">{m.sugerencia}</span>
+          </p>
+        )}
+        {alUsarSugerencia && evaluacion.error.sugerencia && evaluacion.error.detalle && (
+          <p>
+            <button
+              type="button"
+              className="boton boton-secundario"
+              data-testid="usar-sugerencia"
+              onClick={() =>
+                alUsarSugerencia(
+                  evaluacion.error.detalle!.split('.').pop()!,
+                  evaluacion.error.sugerencia!,
+                )
+              }
+            >
+              {t('err.usarSugerencia', { sugerencia: evaluacion.error.sugerencia })}
+            </button>
           </p>
         )}
         {nombres && (
